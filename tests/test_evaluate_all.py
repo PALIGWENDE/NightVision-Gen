@@ -10,6 +10,7 @@ from nightvision.cli.evaluate_all import (
     POWER_LOST,
     Job,
     evaluate_one,
+    gpu_ready,
     is_done,
     load_jobs,
     report_outdated,
@@ -125,3 +126,15 @@ def test_single_instance_blocks_second_process(tmp_path):
 
 def test_on_ac_power_returns_bool():
     assert isinstance(evaluate_all.on_ac_power(), bool)
+
+
+def test_gpu_ready_refuses_without_gpu(tmp_path):
+    journal = Journal(tmp_path / "log.txt")
+    assert not gpu_ready([_job()], tmp_path, journal, check=lambda: False)
+    assert "CUDA indisponible" in (tmp_path / "log.txt").read_text(encoding="utf-8")
+    assert gpu_ready([_job()], tmp_path, journal, check=lambda: True)
+
+
+def test_gpu_not_needed_when_everything_is_done(tmp_path):
+    (tmp_path / "LOL-test_x.json").write_text("{}", encoding="utf-8")
+    assert gpu_ready([_job()], tmp_path, Journal(), check=lambda: False)

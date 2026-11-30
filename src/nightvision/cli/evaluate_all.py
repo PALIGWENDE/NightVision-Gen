@@ -33,6 +33,7 @@ from nightvision.training.schedule import keep_awake
 DEFAULT_JOBS = Path("configs/evaluation/finale.yaml")
 POWER_LOST = -100
 EXIT_LOCKED = 4
+EXIT_NO_GPU = 5
 
 PowerCheck = Callable[[], bool]
 Runner = Callable[[list[str]], int]
@@ -190,6 +191,29 @@ def _try_lock(handle: IO[str]) -> bool:
     return True
 
 
+def gpu_available() -> bool:
+    """Vrai si un GPU CUDA est utilisable par PyTorch."""
+    import torch
+
+    return torch.cuda.is_available()
+
+
+def gpu_ready(
+    jobs: Sequence[Job], runs: Path, journal: Journal, check: Callable[[], bool] = gpu_available
+) -> bool:
+    """Vrai si l'on peut lancer les évaluations restantes (GPU présent, ou plus rien à faire).
+
+    Sans GPU, l'évaluation basculerait sur le processeur : plus de 20 fois plus lente, et des
+    temps d'inférence faux dans le rapport. On refuse donc de démarrer.
+    """
+    if all(is_done(job, runs) for job in jobs) or check():
+        return True
+    journal.line(
+        "[GPU] CUDA indisponible (pilote NVIDIA ?) : rien n'est lancé, nouvel essai plus tard"
+    )
+    return False
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Lit les arguments de la ligne de commande."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -197,6 +221,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--runs", type=Path, default=Path("reports/runs"))
     parser.add_argument("--log", type=Path, default=None, help="fichier de journal")
     parser.add_argument("--report", type=Path, default=Path("reports/RESULTATS.md"))
+    parser.add_argument("--allow-cpu", action="store_true", help="autorise l'évaluation sans GPU")
     parser.add_argument("--no-report", action="store_true", help="ne pas régénérer RESULTATS.md")
     return parser.parse_args(argv)
 
@@ -209,9 +234,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         if not acquired:
             print("évaluation déjà en cours dans un autre processus : rien à faire")
             raise SystemExit(EXIT_LOCKED)
+        jobs = load_jobs(args.jobs)
+        if not args.allow_cpu and not gpu_ready(jobs, args.runs, journal):
+            raise SystemExit(EXIT_NO_GPU)
         with keep_awake():
-            runner = _runner(journal)
-            code = run_all(load_jobs(args.jobs), args.runs, runner, journal, on_ac_power)
+            code = run_all(jobs, args.runs, _runner(journal), journal, on_ac_power)
         if code == 0 and not args.no_report and report_outdated(args.runs, args.report):
             report = ["--runs", str(args.runs), "--output", str(args.report)]
             subprocess.call([sys.executable, "-m", "nightvision.cli.report", *report])
