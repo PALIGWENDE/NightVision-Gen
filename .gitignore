@@ -32,3 +32,6 @@ htmlcov/
 
 # Supports de cours (documents de l'enseignant, non redistribués ; règles résumées dans docs/REGLES.md)
 Regle/cours/*.pdf
+
+# Archive Overleaf (régénérée à partir de reports/latex/)
+reports/*.zip
