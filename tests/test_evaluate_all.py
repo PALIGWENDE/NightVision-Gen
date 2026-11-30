@@ -1,3 +1,5 @@
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -116,9 +118,9 @@ def test_single_instance_blocks_second_process(tmp_path):
             "from nightvision.cli.evaluate_all import single_instance\n"
             f"with single_instance(Path(r'{lock}')) as ok: sys.exit(0 if ok else 5)"
         )
-        import subprocess
-
-        assert subprocess.call([sys.executable, "-c", code]) == 5
+        src = str(Path(evaluate_all.__file__).resolve().parents[2])
+        env = {**os.environ, "PYTHONPATH": src}
+        assert subprocess.call([sys.executable, "-c", code], env=env) == 5
 
 
 def test_on_ac_power_returns_bool():
