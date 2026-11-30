@@ -1,0 +1,46 @@
+# Variante A - référence : image sombre -> image de référence
+name: model_a
+
+data:
+  lol_root: data/raw/LOL-v2/Real_captured   # LOL-v2 Real : 689 train / 100 test (règle F6)
+  lol_version: v2                            # "v1+v2" pour combiner, à déclarer dans le rapport
+  exdark_images: data/raw/ExDark/ExDark
+  exdark_annotations: data/raw/ExDark/ExDark_Annno
+  exdark_metadata: data/raw/ExDark/imageclasslist.txt   # éclairage, intérieur/extérieur
+  patch_size: 128                            # imposé par la fiche (règle F4)
+  val_fraction: 0.1                          # validation tirée du train, jamais du test
+  exdark_subset_size: 1000
+  seed: 42
+
+model:
+  variant: A
+  base_channels: 64
+  channel_mults: [1, 2, 2, 4]
+  attention_levels: [3]
+  dropout: 0.1
+  timesteps: 1000
+  schedule: cosine
+  illumination_sigma: 3.0
+  edge_loss_weight: 0.0
+
+train:
+  batch_size: 16          # tient dans 8 Go (RTX 3070) en précision mixte
+  learning_rate: 2.0e-4
+  max_steps: 100000
+  ema_decay: 0.999
+  grad_clip: 1.0
+  mixed_precision: true
+  num_workers: 4
+  log_every: 100
+  checkpoint_every: 5000   # écrase last.pt (reprise possible avec --resume)
+  checkpoint_minutes: 10   # last.pt aussi toutes les 10 min : on perd au plus 10 min si le PC s'éteint
+  validate_every: 5000     # PSNR/SSIM sur la validation -> best.pt
+  val_ddim_steps: 10
+  val_max_images: 70
+  output_dir: models
+
+sampling:
+  ddim_steps: 50
+  eta: 0.0
+  max_side: 768
+  seed: 0

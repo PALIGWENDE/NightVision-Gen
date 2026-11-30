@@ -1,0 +1,34 @@
+# Données et artefacts lourds : jamais versionnés (règle Q10)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+models/*
+!models/.gitkeep
+mlruns/
+reports/runs/
+reports/logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Secrets
+.env
+*.key
+
+# IDE
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# Supports de cours (documents de l'enseignant, non redistribués ; règles résumées dans docs/REGLES.md)
+Regle/cours/*.pdf

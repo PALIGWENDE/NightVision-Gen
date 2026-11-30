@@ -1,0 +1,10 @@
+# Dépendances d'exécution (règle Q8). Pour le GPU, installer torch depuis l'index CUDA :
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+torch>=2.1
+torchvision>=0.16
+numpy>=1.24
+opencv-python-headless>=4.8
+pyyaml>=6.0
+lpips>=0.1.4
+pyiqa>=0.1.10
+mlflow>=2.9

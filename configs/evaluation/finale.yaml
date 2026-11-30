@@ -1,0 +1,32 @@
+# Évaluation finale (python -m nightvision.cli.evaluate_all).
+# Le modèle final (C + exposition) a été choisi sur la validation ; le test ne sert qu'à mesurer.
+# Une évaluation est sautée si reports/runs/<name>.json existe déjà.
+jobs:
+  # --- Test LOL (100 paires) : ablation et modèle final ---
+  - name: LOL-test_model_c_expo_ddim50
+    args: [--checkpoint, models/model_c_expo/best.pt, --dataset, lol]
+  - name: LOL-test_model_a_expo_ddim50
+    args: [--checkpoint, models/model_a_expo/best.pt, --dataset, lol]
+  - name: LOL-test_model_b_expo_ddim50
+    args: [--checkpoint, models/model_b_expo/best.pt, --dataset, lol]
+  - name: LOL-test_model_c_expo3_ddim50
+    args: [--checkpoint, models/model_c_expo3/best.pt, --dataset, lol]
+  - name: LOL-test_model_c_expo_aug_ddim50
+    args: [--checkpoint, models/model_c_expo_aug/best.pt, --dataset, lol]
+  - name: LOL-test_model_c_expo_ddim50_x4
+    args: [--checkpoint, models/model_c_expo/best.pt, --dataset, lol, --samples, "4"]
+  # --- ExDark (sous-ensemble stratifié de 1000 images, évaluation seulement) ---
+  - name: ExDark-subset_sombre
+    args: [--method, sombre, --dataset, exdark]
+  - name: ExDark-subset_gamma_0.4
+    args: [--method, gamma, --dataset, exdark]
+  - name: ExDark-subset_clahe
+    args: [--method, clahe, --dataset, exdark]
+  - name: ExDark-subset_model_c_expo_ddim50
+    args: [--checkpoint, models/model_c_expo/best.pt, --dataset, exdark]
+  - name: ExDark-subset_model_a_ddim50
+    args: [--checkpoint, models/model_a/best.pt, --dataset, exdark]
+  - name: ExDark-subset_model_b_ddim50
+    args: [--checkpoint, models/model_b/best.pt, --dataset, exdark]
+  - name: ExDark-subset_model_c_ddim50
+    args: [--checkpoint, models/model_c/best.pt, --dataset, exdark]
