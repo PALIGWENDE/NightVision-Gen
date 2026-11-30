@@ -22,6 +22,7 @@ import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import IO
 
@@ -118,11 +119,22 @@ def journal_file(journal: Journal) -> Iterator[IO[str] | None]:
         yield handle
 
 
-def evaluate_one(job: Job, runner: Runner, journal: Journal, retries: int = 2) -> int:
-    """Lance une évaluation jusqu'au succès ; une coupure de courant ne compte pas comme échec."""
+def evaluate_one(
+    job: Job,
+    runner: Runner,
+    journal: Journal,
+    retries: int = 2,
+    before_attempt: Callable[[], None] = lambda: None,
+) -> int:
+    """Lance une évaluation jusqu'au succès ; une coupure de courant ne compte pas comme échec.
+
+    ``before_attempt`` est appelé avant chaque tentative : il attend le retour du secteur, ce qui
+    évite de relancer en boucle sur batterie après une coupure.
+    """
     command = [sys.executable, "-m", "nightvision.cli.evaluate", *job.args]
     failures = 0
     while failures <= retries:
+        before_attempt()
         journal.line(f"[début] {job.name}")
         start = time.monotonic()
         code = runner(command)
@@ -147,8 +159,8 @@ def run_all(
         if is_done(job, runs):
             journal.line(f"[déjà fait] {job.name}")
             continue
-        wait_for_power(power, journal)
-        if evaluate_one(job, runner, journal) != 0:
+        wait = partial(wait_for_power, power, journal)
+        if evaluate_one(job, runner, journal, before_attempt=wait) != 0:
             failed.append(job.name)
     if failed:
         journal.line(f"[bilan] échecs : {', '.join(failed)}")

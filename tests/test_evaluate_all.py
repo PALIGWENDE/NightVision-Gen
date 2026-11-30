@@ -138,3 +138,25 @@ def test_gpu_ready_refuses_without_gpu(tmp_path):
 def test_gpu_not_needed_when_everything_is_done(tmp_path):
     (tmp_path / "LOL-test_x.json").write_text("{}", encoding="utf-8")
     assert gpu_ready([_job()], tmp_path, Journal(), check=lambda: False)
+
+
+def test_power_cut_waits_for_mains_before_relaunch(tmp_path):
+    events = []
+    runner = _Runner(tmp_path, [POWER_LOST, 0])
+
+    def wait():
+        events.append(f"attente avant l'appel {runner.calls + 1}")
+
+    assert evaluate_one(_job(), runner, Journal(), before_attempt=wait) == 0
+    assert events == ["attente avant l'appel 1", "attente avant l'appel 2"]
+
+
+def test_run_all_waits_for_power_after_cut(tmp_path, monkeypatch):
+    monkeypatch.setattr(evaluate_all.time, "sleep", lambda _seconds: None)
+    states = iter([True, False, False, True])
+    runner = _Runner(tmp_path, [POWER_LOST, 0])
+    journal = Journal(tmp_path / "log.txt")
+    assert run_all([_job()], tmp_path, runner, journal, lambda: next(states, True)) == 0
+    text = (tmp_path / "log.txt").read_text(encoding="utf-8")
+    assert text.count("[début]") == 2
+    assert "attente du secteur" in text
