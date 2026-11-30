@@ -197,7 +197,7 @@ Le code (\texttt{src/nightvision}) suit les règles du cours :
         \texttt{MetricLogger} : une nouvelle méthode s'ajoute sans modifier l'orchestration (SOLID) ;
   \item configuration hors du code, avec un YAML par expérience ;
   \item PEP~8 vérifié par ruff, complexité cyclomatique $\leq 10$, docstrings ;
-  \item 151 tests pytest, \textbf{couverture de 95~\%} ;
+  \item 161 tests pytest, \textbf{couverture de 95~\%} ;
   \item intégration continue (GitHub Actions), Dockerfile, configuration SonarQube ;
   \item un script \texttt{check\_rules.py} qui vérifie automatiquement 11 règles du projet après chaque
         modification, dont : DDPM sans poids préentraînés, ExDark absent de l'entraînement, patchs de
@@ -285,7 +285,46 @@ niveau de détail). Temps sur RTX~3070 Laptop, image 600$\times$400, DDIM 50 pas
   \item Le tableau~\ref{tab:test} ne fait pas de choix : C + exposition reste le modèle retenu, même si
         A + exposition a un PSNR un peu plus élevé sur le test.
 \end{itemize}
-\AFAIRE{intervalles de confiance par scène (43 scènes) : bootstrap sur les scènes}
+\paragraph{Les écarts sont-ils significatifs ?}
+Les 100 images de test ne couvrent que 43 scènes, et les images d'une même scène sont corrélées. Nous
+calculons donc les intervalles de confiance à 95~\% par \emph{bootstrap sur les scènes} : 2\,000
+tirages de scènes entières avec remise (tableau~\ref{tab:ic}). Pour comparer deux méthodes, nous
+mesurons l'écart image par image, puis son intervalle. L'écart est significatif si cet intervalle
+exclut 0.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+C + exposition $-$ méthode & PSNR (dB) & SSIM & LPIPS \\
+\midrule
+Gamma 0,4 & $-1{,}75$ [$-3{,}84$ ; 0,30] & \textbf{+0,126} [0,077 ; 0,172] & \textbf{$-$0,082} [$-$0,130 ; $-$0,030] \\
+CLAHE & \textbf{+5,47} [3,88 ; 6,99] & \textbf{+0,361} [0,299 ; 0,415] & \textbf{$-$0,188} [$-$0,236 ; $-$0,133] \\
+C (sans exposition) & \textbf{+0,97} [0,66 ; 1,27] & +0,003 [$-$0,008 ; 0,013] & $-$0,011 [$-$0,021 ; 0,004] \\
+A + exposition & \textbf{$-$0,43} [$-$0,59 ; $-$0,28] & \textbf{$-$0,014} [$-$0,027 ; $-$0,005] & \textbf{$-$0,025} [$-$0,035 ; $-$0,012] \\
+B + exposition & $-$0,01 [$-$0,22 ; 0,18] & \textbf{$-$0,014} [$-$0,027 ; $-$0,004] & \textbf{$-$0,030} [$-$0,041 ; $-$0,016] \\
+Moyenne de 4 & \textbf{$-$0,53} [$-$0,85 ; $-$0,28] & \textbf{$-$0,032} [$-$0,040 ; $-$0,024] & \textbf{$-$0,022} [$-$0,035 ; $-$0,007] \\
+\bottomrule
+\end{tabular}
+\caption{Écart entre le modèle retenu et les autres méthodes sur le test LOL, avec l'intervalle de
+confiance à 95~\% (bootstrap sur 43 scènes). En gras : écart significatif. Pour le LPIPS, un écart
+négatif est en faveur de C + exposition.}
+\label{tab:ic}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{L'avance de gamma en PSNR n'est pas significative} : $-1{,}75$~dB, avec un intervalle
+        qui contient 0. En revanche, notre modèle est significativement meilleur en SSIM et en LPIPS.
+        Gamma n'est donc pas « meilleur » sur LOL : il est comparable en fidélité moyenne et nettement
+        moins bon en structure et en qualité perçue.
+  \item \textbf{La perte d'exposition apporte un gain significatif} : +0,97~dB de C à C + exposition.
+  \item \textbf{A + exposition et B + exposition font significativement mieux que C + exposition} en
+        PSNR (pour A) et en SSIM, alors que la validation, qui a servi au choix, disait l'inverse. Les
+        écarts restent petits (0,01 à 0,03 de SSIM). La perte de contours n'apporte donc pas de gain
+        mesurable une fois la perte d'exposition ajoutée : c'est un résultat honnête de l'ablation, que
+        nous ne corrigeons pas a posteriori.
+  \item \textbf{La moyenne de quatre tirages} est significativement meilleure sur les trois métriques.
+\end{itemize}
 
 \subsection{Ablation}
 \label{sec:ablation}
@@ -462,6 +501,7 @@ python -m nightvision.cli.evaluate --checkpoint models/model_c_expo/best.pt \
        --dataset lol --split val                      # choix du modèle
 python -m nightvision.cli.evaluate_all                # évaluation finale (test + ExDark)
 python -m nightvision.cli.report                      # tableaux (reports/RESULTATS.md)
+python -m nightvision.cli.confidence                  # intervalles par scène (INTERVALLES.md)
 python scripts/check_rules.py                         # 11 règles du projet
 \end{verbatim}
 
