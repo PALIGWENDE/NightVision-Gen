@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from dataclasses import asdict
 from pathlib import Path
 from statistics import mean
 from typing import Any
@@ -14,6 +15,7 @@ from nightvision.data.lol import ImagePair
 from nightvision.enhancers.base import Enhancer
 from nightvision.evaluation.detection import Detection, Detector, evaluate_detections
 from nightvision.evaluation.metrics import clipped_fraction, high_frequency_energy, psnr, ssim
+from nightvision.evaluation.progress import ProgressLog
 from nightvision.evaluation.timing import timed
 from nightvision.evaluation.visualize import draw_detections, save_before_after
 from nightvision.utils.image import load_image, save_image
@@ -100,6 +102,31 @@ def _save_figure(
     save_before_after(before, draw_detections(restored, after), path)
 
 
+def _evaluate_sample(
+    sample: ExDarkSample,
+    enhancer: Enhancer,
+    detector: Detector,
+    device: torch.device,
+    niqe: ImageMetric | None,
+    figure: Path | None,
+) -> dict[str, Any]:
+    """Restaure une image, la passe au détecteur et renvoie son entrée de journal."""
+    image = load_image(sample.image)
+    restored, seconds = timed(lambda image=image: enhancer.enhance(image.to(device)), device)
+    restored = restored.cpu()
+    detections = detector(restored)
+    row: dict[str, Any] = {
+        "image": f"{sample.folder_class}/{sample.image.name}",
+        "seconds": seconds,
+        "clipped_fraction": clipped_fraction(restored),
+    }
+    if niqe is not None:
+        row["niqe"] = niqe(restored)
+    if figure is not None:
+        _save_figure(image, restored, detector, detections, figure)
+    return {"image": row["image"], "row": row, "detections": [asdict(d) for d in detections]}
+
+
 def evaluate_exdark(
     enhancer: Enhancer,
     samples: Sequence[ExDarkSample],
@@ -109,31 +136,31 @@ def evaluate_exdark(
     figures_dir: Path | None = None,
     max_figures: int = 24,
     metadata: dict[str, ImageMetadata] | None = None,
+    progress: ProgressLog | None = None,
 ) -> dict[str, Any]:
     """Applique le détecteur gelé aux images améliorées ; mesure mAP, rappel et NIQE.
 
     Si ``metadata`` (imageclasslist.txt) est fourni, les résultats sont aussi ventilés par
-    type d'éclairage et par scène intérieure/extérieure, pour l'analyse des échecs.
+    type d'éclairage et par scène intérieure/extérieure, pour l'analyse des échecs. Avec
+    ``progress``, chaque image terminée est journalisée et une reprise saute les images déjà
+    faites (leurs résultats, temps compris, sont relus dans le journal).
     """
     predictions, truths, rows = {}, {}, []
     for index, sample in enumerate(samples):
-        image = load_image(sample.image)
-        restored, seconds = timed(lambda image=image: enhancer.enhance(image.to(device)), device)
-        restored = restored.cpu()
         image_id = f"{sample.folder_class}/{sample.image.name}"
-        predictions[image_id] = detector(restored)
+        if progress is not None and image_id in progress:
+            record = progress.get(image_id)
+        else:
+            figure = None
+            if figures_dir is not None and index < max_figures:
+                figure = figures_dir / f"{sample.folder_class}_{sample.image.stem}.jpg"
+            record = _evaluate_sample(sample, enhancer, detector, device, niqe, figure)
+            if progress is not None:
+                progress.add(record)
+                _report_progress(len(progress), len(samples))
+        predictions[image_id] = [Detection(**d) for d in record["detections"]]
         truths[image_id] = parse_annotation(sample.annotation)
-        row = {
-            "image": image_id,
-            "seconds": seconds,
-            "clipped_fraction": clipped_fraction(restored),
-        }
-        if niqe is not None:
-            row["niqe"] = niqe(restored)
-        rows.append(row)
-        if figures_dir is not None and index < max_figures:
-            name = f"{sample.folder_class}_{sample.image.stem}.jpg"
-            _save_figure(image, restored, detector, predictions[image_id], figures_dir / name)
+        rows.append(record["row"])
     report = evaluate_detections(predictions, truths)
     result = {
         "method": enhancer.name,
@@ -150,6 +177,12 @@ def evaluate_exdark(
     if metadata:
         result.update(_breakdowns(predictions, truths, metadata))
     return result
+
+
+def _report_progress(done: int, total: int, every: int = 25) -> None:
+    """Affiche l'avancement toutes les ``every`` images (lu dans le journal d'évaluation)."""
+    if done % every == 0 or done == total:
+        print(f"[progression] {done}/{total} images", flush=True)
 
 
 def _breakdowns(

@@ -35,6 +35,7 @@ from nightvision.enhancers import (
 from nightvision.enhancers.diffusion_enhancer import DiffusionEnhancer
 from nightvision.evaluation.detection import TorchvisionCocoDetector
 from nightvision.evaluation.perceptual import LpipsMetric, NiqeMetric
+from nightvision.evaluation.progress import ProgressLog
 from nightvision.evaluation.runner import evaluate_exdark, evaluate_lol
 from nightvision.models.factory import load_checkpoint
 from nightvision.utils.seed import resolve_device
@@ -143,8 +144,18 @@ def run(args: argparse.Namespace) -> dict:
     detector = TorchvisionCocoDetector(device)
     meta_path = Path(data_cfg.exdark_metadata)
     metadata = load_image_metadata(meta_path) if meta_path.is_file() else None
+    progress = ProgressLog(run_dir / "progression.jsonl")
+    if len(progress):
+        print(f"[reprise] {len(progress)} images déjà évaluées : on continue")
     return evaluate_exdark(
-        enhancer, samples, detector, device, niqe, run_dir / "figures", metadata=metadata
+        enhancer,
+        samples,
+        detector,
+        device,
+        niqe,
+        run_dir / "figures",
+        metadata=metadata,
+        progress=progress,
     )
 
 
@@ -155,6 +166,8 @@ def main() -> None:
     out = args.output / f"{report['dataset']}_{report['method']}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    if report["dataset"] == "ExDark-subset":  # rapport écrit : le journal ne sert plus
+        ProgressLog(args.output / f"exdark_{report['method']}" / "progression.jsonl").clear()
     print(json.dumps(report["summary"], indent=2))
     print(f"[ok] rapport : {out}")
 
