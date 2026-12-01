@@ -39,7 +39,10 @@ mesurons leur utilité pour la détection d'objets sur ExDark avec un détecteur
 NIQE). Une perte d'exposition ajoutée en cours de projet corrige la surexposition des trois variantes.
 Le modèle retenu sur la validation (C + exposition) atteint 17,0~dB et un SSIM de 0,784 sur le test LOL,
 avec la meilleure qualité perçue (LPIPS 0,236). La moyenne de quatre tirages monte à 17,5~dB et 0,815
-de SSIM, pour un temps de calcul cinq fois plus long. \AFAIRE{une phrase sur la mAP ExDark}
+de SSIM, pour un temps de calcul cinq fois plus long. En revanche, sur ExDark, la restauration
+\emph{dégrade} la détection : la mAP du détecteur gelé passe de 0,627 sur les images brutes à 0,408
+après restauration. Le modèle, appris sur des intérieurs de LOL, déforme les couleurs et invente des
+textures sous les éclairages qu'il n'a jamais vus. Ce décalage de domaine est analysé en détail.
 \end{abstract}
 
 \tableofcontents
@@ -375,7 +378,7 @@ CLAHE & \best{0,628} & \best{0,809} & \best{4,34} & 3,1~\% & 16~ms \\
 A & \AFAIRE{} & & & & \\
 B & \AFAIRE{} & & & & \\
 C & \AFAIRE{} & & & & \\
-\textbf{C + exposition (retenu)} & \AFAIRE{} & & & & \\
+\textbf{C + exposition (retenu)} & 0,408 & 0,604 & 5,25 & 5,7~\% & 7,9~s \\
 \bottomrule
 \end{tabular}
 \caption{ExDark, sous-ensemble stratifié de 1\,000 images, détecteur Faster R-CNN COCO gelé. Images
@@ -393,8 +396,48 @@ réduites à 768~px de grand côté pour la diffusion.}
         La marge de progrès est donc faible, et une restauration qui modifie la texture des objets peut
         la dégrader.
 \end{itemize}
-\AFAIRE{résultats des modèles A, B, C et C + exposition ; ventilation par type d'éclairage
-(\texttt{per\_lighting}) ; figure avant/après avec détections}
+\paragraph{Le modèle retenu dégrade la détection.}
+Après restauration par C + exposition, la mAP chute de \textbf{0,627 à 0,408} ($-21{,}9$ points) et le
+rappel de 0,804 à 0,604. Le NIQE se dégrade aussi (4,92 $\rightarrow$ 5,25) : même sans référence,
+les images restaurées paraissent moins naturelles que les images brutes. La baisse touche
+\emph{toutes} les classes et \emph{tous} les types d'éclairage (tableau~\ref{tab:eclairage}). Elle
+est maximale sous les éclairages les plus éloignés de LOL : fenêtres et contre-jours ($-36$ points),
+crépuscule ($-44$ points), écrans ($-31$ points). Elle est la plus faible sous un éclairage faible et
+uniforme (\emph{Low}, $-10$ points), le cas le plus proche de LOL.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrcccc}
+\toprule
+Éclairage ExDark & Images & Sombre & Gamma & CLAHE & C + exposition \
+\midrule
+Ambient (ambiant) & 245 & 0,685 & 0,626 & 0,698 & 0,462 \
+Strong (fort) & 273 & 0,549 & 0,521 & 0,560 & 0,344 \
+Weak (faible) & 112 & 0,642 & 0,547 & 0,629 & 0,451 \
+Single (source unique) & 107 & 0,656 & 0,633 & 0,666 & 0,461 \
+Object (objet éclairé) & 73 & 0,687 & 0,644 & 0,651 & 0,478 \
+Window (fenêtre) & 57 & 0,678 & 0,613 & 0,716 & 0,315 \
+Twilight (crépuscule) & 50 & 0,798 & 0,552 & 0,808 & 0,362 \
+Low (très faible) & 40 & 0,508 & 0,504 & 0,635 & 0,408 \
+Screen (écran) & 31 & 0,669 & 0,655 & 0,712 & 0,356 \
+Shadow (ombre) & 12 & 0,768 & 0,821 & 0,801 & 0,567 \
+\bottomrule
+\end{tabular}
+\caption{mAP@0,5 par type d'éclairage (métadonnées d'ExDark). CLAHE est la seule méthode qui aide
+nettement sur les images très sombres (\emph{Low} : 0,508 $\rightarrow$ 0,635).}
+\label{tab:eclairage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/exdark_detections_00009.jpg}\[0.4em]
+\includegraphics[width=0.75\linewidth]{figures/exdark_detections_00034.jpg}
+\caption{Détections avant (à gauche) et après restauration par C + exposition (à droite), avec le même
+détecteur gelé. Les objets principaux restent détectés, mais les couleurs dérivent (ciel orange rendu
+bleu, herbe cyan, teinte rose), des textures sont inventées dans le ciel et sur le sol, et les petits
+objets lointains (voitures, bouteille) ne sont plus détectés.}
+\label{fig:detections}
+\end{figure}
 
 %=====================================================================
 \section{Analyse des échecs}
@@ -450,8 +493,33 @@ LOL et ExDark diffèrent fortement :
 Le modèle n'a jamais vu de sources lumineuses fortes ni d'éclairage coloré. Le guide MaxRGB y est aussi
 moins fiable, puisqu'il surestime l'illumination sous les lampes au sodium.
 
-\AFAIRE{conclure sur l'utilité applicative selon les mAP : gain ou perte par rapport à l'image brute,
-par type d'éclairage ; lien entre la qualité perçue (NIQE) et la détection}
+\paragraph{Ce que montrent les résultats.}
+Le décalage de domaine est le facteur dominant. La figure~\ref{fig:detections} montre trois mécanismes :
+\begin{enumerate}
+  \item \textbf{La dérive de couleur} : celle observée sur LOL (dominante froide) devient extrême
+        sous un éclairage coloré. Le ciel orangé des lampadaires est repeint en bleu ou en rose.
+  \item \textbf{Des textures inventées} : dans les grandes zones sombres et uniformes, le modèle
+        génératif produit des motifs qui n'existent pas. Ces motifs peuvent créer de fausses
+        détections ou masquer les vraies.
+  \item \textbf{La perte des petits objets} : les images ExDark sont réduites à 768~px pour la
+        diffusion, puis remises à leur taille. Ajoutée au lissage du modèle, cette étape efface les
+        objets de quelques pixels (voitures lointaines, bouteilles : AP de 0,467 à 0,260).
+\end{enumerate}
+
+\paragraph{Utilité applicative.}
+Dans notre protocole (un détecteur COCO gelé, appliqué tel quel), la restauration par diffusion
+\textbf{n'est pas utile pour la détection : elle est même nuisible}. Ce résultat n'est pas une
+contradiction avec LOL. Le détecteur COCO est déjà robuste à l'obscurité (0,627 de mAP sur les images
+brutes), et toute transformation qui modifie l'apparence des objets l'éloigne de sa distribution
+d'entraînement. Gamma dégrade lui aussi la détection ($-5{,}7$ points), tandis que CLAHE, qui modifie
+le moins l'image, est la seule méthode neutre ou légèrement positive. La qualité perçue n'annonce pas
+l'utilité : gamma et CLAHE ont le même NIQE (4,35 et 4,34) mais pas le même effet sur la mAP. Pour être
+utile en pratique, la restauration devrait :
+\begin{itemize}
+  \item être entraînée sur des scènes proches de l'usage visé (extérieurs, éclairages colorés) ;
+  \item préserver la couleur, par exemple avec le contexte global de l'image ;
+  \item être évaluée \emph{avec} la tâche finale, voire apprise conjointement avec le détecteur.
+\end{itemize}
 
 %=====================================================================
 \section{Limites et perspectives}
@@ -463,8 +531,8 @@ par type d'éclairage ; lien entre la qualité perçue (NIQE) et la détection}
   \item \textbf{L'entraînement} : décroissance du taux d'apprentissage, augmentation sans variation
         d'exposition, choix du checkpoint sur le PSNR et le SSIM.
   \item \textbf{La vitesse} : moins de pas DDIM ou distillation, pour approcher le temps réel.
-  \item \textbf{La robustesse statistique} : plusieurs graines d'entraînement, et des intervalles de
-        confiance par scène.
+  \item \textbf{La robustesse statistique} : plusieurs graines d'entraînement ; des intervalles de
+        confiance sur ExDark (bootstrap sur les images).
   \item \textbf{La moyenne de 4 tirages} n'a pas été évaluée sur ExDark : il aurait fallu environ 10~h
         de calcul de plus.
 \end{itemize}
@@ -476,7 +544,12 @@ de nuit : SSIM de 0,78 à 0,82 et LPIPS de 0,24 sur le test LOL, bien au-delà d
 carte d'illumination Retinex seule ne suffit pas : la perte de contours et surtout la perte d'exposition
 sont nécessaires pour stabiliser le modèle et corriger sa surexposition. Le défaut restant est une
 dérive de couleur, que nous attribuons au champ de vue limité des patchs de 128~px.
-\AFAIRE{conclusion sur ExDark}
+
+Sur ExDark, ce défaut est fortement amplifié par le décalage de domaine : la mAP d'un détecteur COCO
+gelé passe de 0,627 à 0,408 après restauration. Une meilleure image selon les métriques de LOL n'est
+donc pas une image plus utile pour la détection. Les deux pistes prioritaires sont le contexte global
+de la scène (contre la dérive de couleur) et des données d'entraînement plus proches des scènes
+nocturnes réelles.
 
 \begin{thebibliography}{9}
 \bibitem{ddpm} J.~Ho, A.~Jain, P.~Abbeel. \emph{Denoising Diffusion Probabilistic Models}. NeurIPS, 2020.
