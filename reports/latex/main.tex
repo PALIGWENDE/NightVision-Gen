@@ -9,27 +9,105 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{tikz}
-\Setikzlibrary{positioning,arrows.meta,fit,calc}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
 \usepackage{caption}
 \usepackage{float}
-\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
 
-% Résultats encore en cours de calcul : à remplacer avant le rendu.
-\newcommand{\AFAIRE}[1]{\textcolor{red}{\textbf{[À compléter : #1]}}}
+%--- Couleurs du rapport (nuit : bleu profond, accent ambre des lampadaires)
+\definecolor{nuit}{HTML}{1B2A49}
+\definecolor{ambre}{HTML}{E0A100}
+\definecolor{retenu}{HTML}{FFF4D6}
+\definecolor{grisclair}{HTML}{F3F5F9}
+
+\hypersetup{colorlinks=true, linkcolor=nuit, citecolor=nuit, urlcolor=nuit!70!ambre,
+  pdftitle={NightVision Gen}, pdfsubject={Diffusion conditionnelle guidée par Retinex}}
+
+%--- Titres de sections en couleur
+\titleformat{\section}{\Large\bfseries\color{nuit}}{\thesection}{0.8em}{}[{\color{ambre}\titlerule[1pt]}]
+\titleformat{\subsection}{\large\bfseries\color{nuit}}{\thesubsection}{0.8em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{nuit}}{}{}{}[.]
+
+%--- En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{nuit}\textbf{NightVision Gen}}
+\fancyhead[R]{\small\color{gray}Déploiement des systèmes intelligents --- Fiche 10}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+%--- Encadrés et tableaux
+\newtcolorbox{encadre}[1]{enhanced, colback=grisclair, colframe=nuit, boxrule=0.6pt, arc=2pt,
+  left=6pt, right=6pt, fonttitle=\bfseries, coltitle=white, colbacktitle=nuit, title={#1}}
 \newcommand{\best}[1]{\textbf{#1}}
-
-\title{NightVision Gen\\[0.3em]
-\large Amélioration de scènes nocturnes par diffusion conditionnelle guidée par Retinex}
-\author{PALIGWENDE\\
-\small Déploiement des systèmes intelligents --- Fiche 10\\
-\small Code : \url{https://github.com/PALIGWENDE/NightVision-Gen}}
-\date{\today}
+\newcommand{\ligneretenue}{\rowcolor{retenu}}
+\setlist{itemsep=2pt, topsep=4pt}
+\captionsetup{font=small, labelfont={bf,color=nuit}}
 
 \begin{document}
-\maketitle
 
+%=====================================================================
+% Page de titre
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[nuit] (current page.north west) rectangle ([yshift=-8.5cm]current page.north east);
+  \fill[ambre] ([yshift=-8.5cm]current page.north west) rectangle ([yshift=-8.8cm]current page.north east);
+  \foreach \x/\y/\r in {2/-1.2/0.04, 5.5/-2.1/0.03, 9/-0.9/0.05, 13/-1.8/0.03, 16.5/-1.1/0.04,
+                         3.5/-3.4/0.03, 11/-3.0/0.04, 18/-3.6/0.03}
+    \fill[white] ([xshift=\x cm, yshift=\y cm]current page.north west) circle (\r);
+  \fill[ambre!80] ([xshift=-3cm, yshift=-2cm]current page.north east) circle (0.9);
+  \fill[nuit] ([xshift=-2.6cm, yshift=-1.75cm]current page.north east) circle (0.8);
+\end{tikzpicture}
+
+\vspace*{0.6cm}
+{\color{white}\large\textsc{Déploiement des systèmes intelligents} \hfill Fiche 10\par}
+\vspace{1.6cm}
+{\color{white}\fontsize{38}{44}\selectfont\bfseries NightVision Gen\par}
+\vspace{0.4cm}
+{\color{white!85!ambre}\Large Amélioration de scènes nocturnes par diffusion\\[0.2em]
+ conditionnelle guidée par Retinex\par}
+
+\vspace{3.2cm}
+\begin{center}
+\begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\small, align=center}]
+  \
+ode[draw=nuit, fill=nuit!80, text=white, minimum width=2.6cm, minimum height=1.6cm, rounded corners] (a)
+    {Image sombre};
+  \
+ode[draw=ambre, fill=retenu, minimum width=2.6cm, minimum height=1.6cm, rounded corners, right=1.2cm of a] (b)
+    {DDPM\\+ guide Retinex};
+  \
+ode[draw=nuit, fill=grisclair, minimum width=2.6cm, minimum height=1.6cm, rounded corners, right=1.2cm of b] (c)
+    {Image éclaircie};
+  \draw[-{Stealth[length=3mm]}, very thick, nuit] (a) -- (b);
+  \draw[-{Stealth[length=3mm]}, very thick, nuit] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+
+\vfill
+\begin{minipage}[t]{0.48\linewidth}
+  {\color{nuit}\bfseries Réalisé par}\\[0.3em]
+  PALIGWENDE
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\raggedleft
+  {\color{nuit}\bfseries Encadrant}\\[0.3em]
+  M.~Driss \textsc{Essabbar}
+\end{minipage}
+
+\vspace{1cm}
+{\color{ambre}\rule{\linewidth}{1pt}}\\[0.3em]
+{\small Code source : \url{https://github.com/PALIGWENDE/NightVision-Gen} \hfill \today}
+\end{titlepage}
+
+%=====================================================================
 \begin{abstract}
 Nous restaurons des images peu éclairées avec un modèle de diffusion (DDPM) conditionnel entraîné
 depuis zéro, guidé par une carte d'illumination de type Retinex. Trois variantes sont comparées :
@@ -45,6 +123,22 @@ après restauration. Le modèle, appris sur des intérieurs de LOL, déforme les
 textures sous les éclairages qu'il n'a jamais vus. Ce décalage de domaine est analysé en détail.
 \end{abstract}
 
+\begin{encadre}{En bref}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Ce que nous avons construit} : un DDPM conditionnel de 13,6~M de paramètres, entraîné
+        depuis zéro sur 619 paires LOL-v2, guidé par une carte d'illumination MaxRGB.
+  \item \textbf{Qualité d'image (test LOL)} : SSIM 0,784 et LPIPS 0,236, significativement meilleurs
+        que gamma (0,658 et 0,319) et CLAHE ; l'avance de gamma en PSNR n'est pas significative.
+  \item \textbf{Détection (ExDark)} : la restauration fait baisser la mAP d'un détecteur COCO gelé
+        (0,627 $\rightarrow$ 0,408), à cause du décalage de domaine entre LOL et ExDark. Sur
+        ExDark, A $<$ B $<$ C (mAP 0,382, 0,391, 0,432) : le guide Retinex et la perte de contours
+        préservent mieux les objets.
+  \item \textbf{Rigueur} : validation tirée du train par scènes, contrôle automatique des fuites,
+        intervalles de confiance par scène, 161 tests (96~\% de couverture), intégration continue.
+\end{itemize}
+\end{encadre}
+
+\newpage
 \tableofcontents
 \newpage
 
@@ -127,12 +221,18 @@ extérieur) servent à ventiler la mAP.
 \begin{tikzpicture}[node distance=0.55cm and 0.7cm, >={Stealth[length=2mm]},
   box/.style={draw, rounded corners, align=center, font=\small, minimum height=0.9cm, fill=#1},
   box/.default=white]
-  \node[box=gray!10] (dark) {Image sombre\\$y$ (3 canaux)};
-  \node[box=orange!15, below=of dark] (ill) {Carte d'illumination\\$L = G_\sigma * \max(R,G,B)$};
-  \node[box=gray!10, right=1.2cm of {$(dark)!0.5!(ill)$}] (cond) {Condition\\$c = [y \,\|\, L]$\\(4 canaux)};
-  \node[box=blue!10, right=of cond] (unet) {U-Net\\$\epsilon_\theta(x_t, t, c)$};
-  \node[box=gray!10, above=of unet] (xt) {$x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$};
-  \node[box=green!12, right=of unet] (out) {DDIM 50 pas\\$\Rightarrow \hat{x}_0$ éclairci};
+  \
+ode[box=gray!10] (dark) {Image sombre\\$y$ (3 canaux)};
+  \
+ode[box=orange!15, below=of dark] (ill) {Carte d'illumination\\$L = G_\sigma * \max(R,G,B)$};
+  \
+ode[box=gray!10, right=1.2cm of {$(dark)!0.5!(ill)$}] (cond) {Condition\\$c = [y \,\|\, L]$\\(4 canaux)};
+  \
+ode[box=blue!10, right=of cond] (unet) {U-Net\\$\epsilon_\theta(x_t, t, c)$};
+  \
+ode[box=gray!10, above=of unet] (xt) {$x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$};
+  \
+ode[box=green!12, right=of unet] (out) {DDIM 50 pas\\$\Rightarrow \hat{x}_0$ éclairci};
   \draw[->] (dark) -- (cond);
   \draw[->] (dark) -- (ill);
   \draw[->] (ill) -- (cond);
@@ -232,7 +332,7 @@ C & 15,44 & 0,721 & 0,335 & $+0{,}085$ \\
 \midrule
 A + exposition & 16,84 & 0,738 & 0,326 & $+0{,}060$ \\
 B + exposition & 16,74 & 0,739 & 0,330 & $+0{,}065$ \\
-\textbf{C + exposition (retenu)} & 17,06 & 0,745 & \best{0,289} & $+0{,}062$ \\
+\ligneretenue\textbf{C + exposition (retenu)} & 17,06 & 0,745 & \best{0,289} & $+0{,}062$ \\
 C + exposition ($\lambda_e = 3$) & 16,34 & 0,731 & 0,321 & $+0{,}069$ \\
 C + exposition + augmentation & 16,61 & 0,733 & 0,322 & $+0{,}083$ \\
 C + exposition, moyenne de 4 tirages & \best{17,50} & \best{0,766} & 0,296 & $+0{,}061$ \\
@@ -261,7 +361,7 @@ C & 16,03 & 0,781 & 0,247 & 0,8~\% & 0,92 & 5,1~s \\
 \midrule
 A + exposition & 17,44 & 0,798 & 0,261 & 0,3~\% & 0,85 & 5,2~s \\
 B + exposition & 17,02 & 0,798 & 0,266 & 0,2~\% & 0,81 & 6,0~s \\
-\textbf{C + exposition (retenu)} & 17,01 & 0,784 & \best{0,236} & 0,6~\% & 1,02 & 5,3~s \\
+\ligneretenue\textbf{C + exposition (retenu)} & 17,01 & 0,784 & \best{0,236} & 0,6~\% & 1,02 & 5,3~s \\
 C + exposition ($\lambda_e = 3$) & 16,45 & 0,776 & 0,254 & 2,2~\% & 0,99 & 5,2~s \\
 C + exposition + augmentation & 16,58 & 0,771 & 0,271 & 0,3~\% & 0,90 & 5,2~s \\
 C + exposition, moyenne de 4 & 17,54 & \best{0,815} & 0,258 & 0,05~\% & 0,92 & 26,0~s \\
@@ -375,10 +475,10 @@ Sombre (référence) & 0,627 & 0,804 & 4,92 & 29,9~\% & -- \\
 Gamma 0,4 & 0,570 & 0,760 & 4,35 & 17,8~\% & 2~ms \\
 CLAHE & \best{0,628} & \best{0,809} & \best{4,34} & 3,1~\% & 16~ms \\
 \midrule
-A & \AFAIRE{} & & & & \\
-B & \AFAIRE{} & & & & \\
-C & \AFAIRE{} & & & & \\
-\textbf{C + exposition (retenu)} & 0,408 & 0,604 & 5,25 & 5,7~\% & 7,9~s \\
+A & 0,382 & 0,566 & 5,04 & 2,6~\% & 8,0~s \\
+B & 0,391 & 0,580 & 5,29 & 2,8~\% & 8,8~s \\
+C & 0,432 & 0,629 & 4,73 & 2,7~\% & 8,8~s \\
+\ligneretenue\textbf{C + exposition (retenu)} & 0,408 & 0,604 & 5,25 & 5,7~\% & 7,9~s \\
 \bottomrule
 \end{tabular}
 \caption{ExDark, sous-ensemble stratifié de 1\,000 images, détecteur Faster R-CNN COCO gelé. Images
@@ -405,22 +505,41 @@ est maximale sous les éclairages les plus éloignés de LOL : fenêtres et cont
 crépuscule ($-44$ points), écrans ($-31$ points). Elle est la plus faible sous un éclairage faible et
 uniforme (\emph{Low}, $-10$ points), le cas le plus proche de LOL.
 
+\paragraph{L'ablation sur ExDark.}
+Les variantes A, B et C dégradent toutes la détection, mais dans un ordre net :
+\begin{itemize}
+  \item \textbf{A $\rightarrow$ B} : la carte d'illumination fait passer la mAP de 0,382 à 0,391 et le
+        rappel de 0,566 à 0,580. Le guide Retinex, calculé sans apprentissage, reste valable hors de
+        LOL et aide un peu ;
+  \item \textbf{B $\rightarrow$ C} : la perte de contours apporte le gain le plus net (0,391
+        $\rightarrow$ \textbf{0,432}, rappel 0,629) et le meilleur NIQE des modèles de diffusion
+        (4,73). En préservant les bords, elle préserve ce que le détecteur utilise ;
+  \item \textbf{C $\rightarrow$ C + exposition} : la perte d'exposition, qui améliore LOL de +0,97~dB,
+        fait \emph{redescendre} la mAP à 0,408 et double la part de pixels saturés (2,7 $\rightarrow$
+        5,7~\%). Elle apprend à LOL sa luminosité cible, ce qui pousse les scènes d'ExDark, déjà
+        éclairées par des lampes, vers la surexposition.
+\end{itemize}
+Le meilleur modèle pour LOL n'est donc pas le meilleur pour la détection : C sans perte d'exposition
+serait le choix d'un système orienté détection. Nous gardons pourtant C + exposition comme modèle
+retenu, car il a été choisi sur la validation LOL avant toute mesure sur ExDark, et changer de modèle
+après avoir vu ces résultats reviendrait à choisir sur l'ensemble d'évaluation.
+
 \begin{table}[H]
 \centering
 \begin{tabular}{lrcccc}
 \toprule
-Éclairage ExDark & Images & Sombre & Gamma & CLAHE & C + exposition \
+Éclairage ExDark & Images & Sombre & Gamma & CLAHE & C + exposition \\
 \midrule
-Ambient (ambiant) & 245 & 0,685 & 0,626 & 0,698 & 0,462 \
-Strong (fort) & 273 & 0,549 & 0,521 & 0,560 & 0,344 \
-Weak (faible) & 112 & 0,642 & 0,547 & 0,629 & 0,451 \
-Single (source unique) & 107 & 0,656 & 0,633 & 0,666 & 0,461 \
-Object (objet éclairé) & 73 & 0,687 & 0,644 & 0,651 & 0,478 \
-Window (fenêtre) & 57 & 0,678 & 0,613 & 0,716 & 0,315 \
-Twilight (crépuscule) & 50 & 0,798 & 0,552 & 0,808 & 0,362 \
-Low (très faible) & 40 & 0,508 & 0,504 & 0,635 & 0,408 \
-Screen (écran) & 31 & 0,669 & 0,655 & 0,712 & 0,356 \
-Shadow (ombre) & 12 & 0,768 & 0,821 & 0,801 & 0,567 \
+Ambient (ambiant) & 245 & 0,685 & 0,626 & 0,698 & 0,462 \\
+Strong (fort) & 273 & 0,549 & 0,521 & 0,560 & 0,344 \\
+Weak (faible) & 112 & 0,642 & 0,547 & 0,629 & 0,451 \\
+Single (source unique) & 107 & 0,656 & 0,633 & 0,666 & 0,461 \\
+Object (objet éclairé) & 73 & 0,687 & 0,644 & 0,651 & 0,478 \\
+Window (fenêtre) & 57 & 0,678 & 0,613 & 0,716 & 0,315 \\
+Twilight (crépuscule) & 50 & 0,798 & 0,552 & 0,808 & 0,362 \\
+Low (très faible) & 40 & 0,508 & 0,504 & 0,635 & 0,408 \\
+Screen (écran) & 31 & 0,669 & 0,655 & 0,712 & 0,356 \\
+Shadow (ombre) & 12 & 0,768 & 0,821 & 0,801 & 0,567 \\
 \bottomrule
 \end{tabular}
 \caption{mAP@0,5 par type d'éclairage (métadonnées d'ExDark). CLAHE est la seule méthode qui aide
@@ -430,7 +549,7 @@ nettement sur les images très sombres (\emph{Low} : 0,508 $\rightarrow$ 0,635).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{figures/exdark_detections_00009.jpg}\[0.4em]
+\includegraphics[width=\linewidth]{figures/exdark_detections_00009.jpg}\\[0.4em]
 \includegraphics[width=0.75\linewidth]{figures/exdark_detections_00034.jpg}
 \caption{Détections avant (à gauche) et après restauration par C + exposition (à droite), avec le même
 détecteur gelé. Les objets principaux restent détectés, mais les couleurs dérivent (ciel orange rendu
@@ -547,7 +666,9 @@ dérive de couleur, que nous attribuons au champ de vue limité des patchs de 12
 
 Sur ExDark, ce défaut est fortement amplifié par le décalage de domaine : la mAP d'un détecteur COCO
 gelé passe de 0,627 à 0,408 après restauration. Une meilleure image selon les métriques de LOL n'est
-donc pas une image plus utile pour la détection. Les deux pistes prioritaires sont le contexte global
+donc pas une image plus utile pour la détection : la perte d'exposition améliore LOL mais fait baisser
+la mAP (0,432 $\rightarrow$ 0,408), alors que le guide Retinex et la perte de contours aident dans les
+deux cas. Les deux pistes prioritaires sont le contexte global
 de la scène (contre la dérive de couleur) et des données d'entraînement plus proches des scènes
 nocturnes réelles.
 
