@@ -3,9 +3,10 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-\usepackage{lmodern}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
+\usepackage{newpxtext}
+\usepackage{newpxmath}  % fournit déjà les symboles d'amssymb
+\usepackage[margin=2.5cm]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
@@ -19,105 +20,82 @@
 \usepackage[most]{tcolorbox}
 \usepackage{enumitem}
 \usepackage{microtype}
-\usepackage{lastpage}
 \usepackage{hyperref}
 
-%--- Couleurs du rapport (nuit : bleu profond, accent ambre des lampadaires)
-\definecolor{nuit}{HTML}{1B2A49}
-\definecolor{ambre}{HTML}{E0A100}
-\definecolor{retenu}{HTML}{FFF4D6}
-\definecolor{grisclair}{HTML}{F3F5F9}
+%--- Une seule couleur d'accent, discrète
+\definecolor{accent}{RGB}{0,51,102}
+\definecolor{retenu}{gray}{0.90}
 
-\hypersetup{colorlinks=true, linkcolor=nuit, citecolor=nuit, urlcolor=nuit!70!ambre,
+\hypersetup{colorlinks=true, linkcolor=accent, citecolor=accent, urlcolor=accent,
   pdftitle={NightVision Gen}, pdfsubject={Diffusion conditionnelle guidée par Retinex},
   pdfauthor={Mouaad Amalik, Steven Hassane Kabre, Soufiane Saddoun, Hamza Atmani}}
 
-%--- Titres de sections en couleur
-%    numéro de section dans une pastille bleu nuit, titres en sans-serif
-\titleformat{\section}{\Large\bfseries\sffamily\color{nuit}}
-  {\colorbox{nuit}{\makebox[1.1em]{\color{white}\thesection}}}{0.6em}{}[{\color{ambre}\titlerule[1pt]}]
-\titleformat{\subsection}{\large\bfseries\sffamily\color{nuit}}{\thesubsection}{0.8em}{}
-\titleformat{\paragraph}[runin]{\bfseries\color{nuit}}{}{}{}[.]
-\titlespacing*{\section}{0pt}{2.2ex plus 1ex minus .2ex}{1.4ex plus .2ex}
+%--- Titres
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{}{}[.]
+\titlespacing*{\section}{0pt}{3ex plus 1ex minus .2ex}{1.5ex plus .2ex}
 
 %--- En-têtes et pieds de page
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{nuit}\textbf{NightVision Gen}}
-\fancyhead[R]{\small\color{gray}Déploiement des systèmes intelligents --- Fiche 10}
-\fancyfoot[L]{\small\color{gray}Amalik · Kabre · Saddoun · Atmani}
-\fancyfoot[R]{\small\color{nuit}\textbf{\thepage}\,/\,\pageref{LastPage}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}
+\fancyhead[L]{\small\itshape\nouppercase{\leftmark}}
+\fancyhead[R]{\small\scshape NightVision Gen}
+\fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \setlength{\headheight}{14pt}
 
 %--- Encadrés et tableaux
-\newtcolorbox{encadre}[1]{enhanced, colback=grisclair, colframe=nuit, boxrule=0.6pt, arc=2pt,
-  left=6pt, right=6pt, fonttitle=\bfseries, coltitle=white, colbacktitle=nuit, title={#1}}
+\newtcolorbox{encadre}[1]{enhanced, sharp corners, colback=gray!4, colframe=gray!55, boxrule=0.4pt,
+  left=6pt, right=6pt, fonttitle=\bfseries, coltitle=black, colbacktitle=gray!14, title={#1}}
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\ligneretenue}{\rowcolor{retenu}}
-\rowcolors{2}{white}{grisclair}  % lignes de tableau alternées, plus faciles à suivre
-\renewcommand{\arraystretch}{1.15}
-
-%--- Tuiles « chiffres clés »
-\newtcolorbox{tuile}{enhanced, colback=white, colframe=ambre, boxrule=0.8pt, arc=3pt,
-  halign=center, valign=center, top=4pt, bottom=4pt, left=2pt, right=2pt, borderline west={3pt}{0pt}{nuit}}
-\newcommand{\chiffre}[2]{\begin{tuile}{\color{nuit}\sffamily\bfseries\LARGE #1}\\[0.2em]
-  {\footnotesize\color{gray} #2}\end{tuile}}
+\renewcommand{\arraystretch}{1.12}
 \setlist{itemsep=2pt, topsep=4pt}
-\captionsetup{font=small, labelfont={bf,color=nuit}}
+\captionsetup{font=small, labelfont=bf, labelsep=period}
 
 \begin{document}
 
 %=====================================================================
 % Page de titre
 \begin{titlepage}
-\begin{tikzpicture}[remember picture, overlay]
-  \fill[nuit] (current page.north west) rectangle ([yshift=-8.5cm]current page.north east);
-  \fill[ambre] ([yshift=-8.5cm]current page.north west) rectangle ([yshift=-8.8cm]current page.north east);
-  \foreach \x/\y/\r in {2/-1.2/0.04, 5.5/-2.1/0.03, 9/-0.9/0.05, 13/-1.8/0.03, 16.5/-1.1/0.04,
-                         3.5/-3.4/0.03, 11/-3.0/0.04, 18/-3.6/0.03}
-    \fill[white] ([xshift=\x cm, yshift=\y cm]current page.north west) circle (\r);
-  \fill[ambre!80] ([xshift=-3cm, yshift=-2cm]current page.north east) circle (0.9);
-  \fill[nuit] ([xshift=-2.6cm, yshift=-1.75cm]current page.north east) circle (0.8);
-\end{tikzpicture}
+\centering
+{\scshape\large Déploiement des systèmes intelligents\par}
+\vspace{0.2cm}
+{\large Projet --- Fiche 10\par}
 
-\vspace*{0.6cm}
-{\color{white}\large\textsc{Déploiement des systèmes intelligents} \hfill Fiche 10\par}
-\vspace{1.6cm}
-{\color{white}\fontsize{38}{44}\selectfont\bfseries NightVision Gen\par}
+\vspace{1.8cm}
+\rule{\linewidth}{0.8pt}\par
+\vspace{0.5cm}
+{\fontsize{30}{36}\selectfont\bfseries\color{accent} NightVision Gen\par}
 \vspace{0.4cm}
-{\color{white!85!ambre}\Large Amélioration de scènes nocturnes par diffusion\\[0.2em]
- conditionnelle guidée par Retinex\par}
+{\Large Amélioration de scènes nocturnes par diffusion\\[0.15em]
+conditionnelle guidée par Retinex\par}
+\vspace{0.4cm}
+\rule{\linewidth}{0.8pt}\par
 
-\vspace{3.2cm}
-\begin{center}
-\begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\small, align=center}]
-  \
-ode[draw=nuit, fill=nuit!80, text=white, minimum width=2.6cm, minimum height=1.6cm, rounded corners] (a)
-    {Image sombre};
-  \
-ode[draw=ambre, fill=retenu, minimum width=2.6cm, minimum height=1.6cm, rounded corners, right=1.2cm of a] (b)
-    {DDPM\\+ guide Retinex};
-  \
-ode[draw=nuit, fill=grisclair, minimum width=2.6cm, minimum height=1.6cm, rounded corners, right=1.2cm of b] (c)
-    {Image éclaircie};
-  \draw[-{Stealth[length=3mm]}, very thick, nuit] (a) -- (b);
-  \draw[-{Stealth[length=3mm]}, very thick, nuit] (b) -- (c);
-\end{tikzpicture}
-\end{center}
+\vspace{1.2cm}
+\includegraphics[width=0.85\linewidth,height=7cm,keepaspectratio]{figures/exdark_detections_00034.jpg}\par
+\vspace{0.2cm}
+{\small\itshape Détections d'un Faster R-CNN gelé sur une image ExDark, avant (à gauche) et après
+restauration (à droite).\par}
 
 \vfill
-\begin{minipage}[t]{\linewidth}
-  {\color{nuit}\bfseries Réalisé par}\\[0.3em]
-  \textsc{Amalik} Mouaad\\
-  \textsc{Kabre} Steven Hassane\\
-  \textsc{Saddoun} Soufiane\\
-  \textsc{Atmani} Hamza
+\begin{minipage}[t]{0.55\linewidth}\raggedright
+  {\itshape Réalisé par}\\[0.3em]
+  Mouaad \textsc{Amalik}\\
+  Steven Hassane \textsc{Kabre}\\
+  Soufiane \textsc{Saddoun}\\
+  Hamza \textsc{Atmani}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}\raggedleft
+  {\itshape Date}\\[0.3em]
+  \today
 \end{minipage}
 
-\vspace{1cm}
-{\color{ambre}\rule{\linewidth}{1pt}}\\[0.3em]
-{\small Code source : \url{https://github.com/PALIGWENDE/NightVision-Gen} \hfill \today}
+\vspace{1.2cm}
+{\small Code source : \url{https://github.com/PALIGWENDE/NightVision-Gen}\par}
 \end{titlepage}
 
 %=====================================================================
@@ -150,13 +128,6 @@ textures sous les éclairages qu'il n'a jamais vus. Ce décalage de domaine est 
         intervalles de confiance par scène, 161 tests (96~\% de couverture), intégration continue.
 \end{itemize}
 \end{encadre}
-
-\vspace{0.6em}
-\noindent
-\begin{minipage}[t]{0.235\linewidth}\chiffre{0,784}{SSIM test LOL\\(gamma : 0,658)}\end{minipage}\hfill
-\begin{minipage}[t]{0.235\linewidth}\chiffre{0,236}{LPIPS test LOL\\(gamma : 0,319)}\end{minipage}\hfill
-\begin{minipage}[t]{0.235\linewidth}\chiffre{A$<$B$<$C}{mAP ExDark\\0,382 / 0,391 / 0,432}\end{minipage}\hfill
-\begin{minipage}[t]{0.235\linewidth}\chiffre{96~\%}{couverture des tests\\161 tests}\end{minipage}
 
 \newpage
 \tableofcontents
@@ -241,18 +212,12 @@ extérieur) servent à ventiler la mAP.
 \begin{tikzpicture}[node distance=0.55cm and 0.7cm, >={Stealth[length=2mm]},
   box/.style={draw, rounded corners, align=center, font=\small, minimum height=0.9cm, fill=#1},
   box/.default=white]
-  \
-ode[box=gray!10] (dark) {Image sombre\\$y$ (3 canaux)};
-  \
-ode[box=orange!15, below=of dark] (ill) {Carte d'illumination\\$L = G_\sigma * \max(R,G,B)$};
-  \
-ode[box=gray!10, right=1.2cm of {$(dark)!0.5!(ill)$}] (cond) {Condition\\$c = [y \,\|\, L]$\\(4 canaux)};
-  \
-ode[box=blue!10, right=of cond] (unet) {U-Net\\$\epsilon_\theta(x_t, t, c)$};
-  \
-ode[box=gray!10, above=of unet] (xt) {$x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$};
-  \
-ode[box=green!12, right=of unet] (out) {DDIM 50 pas\\$\Rightarrow \hat{x}_0$ éclairci};
+  \node[box=gray!8] (dark) {Image sombre\\$y$ (3 canaux)};
+  \node[box=accent!8, below=of dark] (ill) {Carte d'illumination\\$L = G_\sigma * \max(R,G,B)$};
+  \node[box=gray!8, right=1.2cm of {$(dark)!0.5!(ill)$}] (cond) {Condition\\$c = [y \,\|\, L]$\\(4 canaux)};
+  \node[box=accent!15, right=of cond] (unet) {U-Net\\$\epsilon_\theta(x_t, t, c)$};
+  \node[box=gray!8, above=of unet] (xt) {$x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$};
+  \node[box=gray!8, right=of unet] (out) {DDIM 50 pas\\$\Rightarrow \hat{x}_0$ éclairci};
   \draw[->] (dark) -- (cond);
   \draw[->] (dark) -- (ill);
   \draw[->] (ill) -- (cond);
