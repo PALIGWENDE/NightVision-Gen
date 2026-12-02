@@ -19,6 +19,7 @@
 \usepackage[most]{tcolorbox}
 \usepackage{enumitem}
 \usepackage{microtype}
+\usepackage{lastpage}
 \usepackage{hyperref}
 
 %--- Couleurs du rapport (nuit : bleu profond, accent ambre des lampadaires)
@@ -32,16 +33,20 @@
   pdfauthor={Mouaad Amalik, Steven Hassane Kabre, Soufiane Saddoun, Hamza Atmani}}
 
 %--- Titres de sections en couleur
-\titleformat{\section}{\Large\bfseries\color{nuit}}{\thesection}{0.8em}{}[{\color{ambre}\titlerule[1pt]}]
-\titleformat{\subsection}{\large\bfseries\color{nuit}}{\thesubsection}{0.8em}{}
+%    numéro de section dans une pastille bleu nuit, titres en sans-serif
+\titleformat{\section}{\Large\bfseries\sffamily\color{nuit}}
+  {\colorbox{nuit}{\makebox[1.1em]{\color{white}\thesection}}}{0.6em}{}[{\color{ambre}\titlerule[1pt]}]
+\titleformat{\subsection}{\large\bfseries\sffamily\color{nuit}}{\thesubsection}{0.8em}{}
 \titleformat{\paragraph}[runin]{\bfseries\color{nuit}}{}{}{}[.]
+\titlespacing*{\section}{0pt}{2.2ex plus 1ex minus .2ex}{1.4ex plus .2ex}
 
 %--- En-têtes et pieds de page
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{nuit}\textbf{NightVision Gen}}
 \fancyhead[R]{\small\color{gray}Déploiement des systèmes intelligents --- Fiche 10}
-\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\small\color{gray}Amalik · Kabre · Saddoun · Atmani}
+\fancyfoot[R]{\small\color{nuit}\textbf{\thepage}\,/\,\pageref{LastPage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \setlength{\headheight}{14pt}
 
@@ -50,6 +55,14 @@
   left=6pt, right=6pt, fonttitle=\bfseries, coltitle=white, colbacktitle=nuit, title={#1}}
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\ligneretenue}{\rowcolor{retenu}}
+\rowcolors{2}{white}{grisclair}  % lignes de tableau alternées, plus faciles à suivre
+\renewcommand{\arraystretch}{1.15}
+
+%--- Tuiles « chiffres clés »
+\newtcolorbox{tuile}{enhanced, colback=white, colframe=ambre, boxrule=0.8pt, arc=3pt,
+  halign=center, valign=center, top=4pt, bottom=4pt, left=2pt, right=2pt, borderline west={3pt}{0pt}{nuit}}
+\newcommand{\chiffre}[2]{\begin{tuile}{\color{nuit}\sffamily\bfseries\LARGE #1}\\[0.2em]
+  {\footnotesize\color{gray} #2}\end{tuile}}
 \setlist{itemsep=2pt, topsep=4pt}
 \captionsetup{font=small, labelfont={bf,color=nuit}}
 
@@ -137,6 +150,13 @@ textures sous les éclairages qu'il n'a jamais vus. Ce décalage de domaine est 
         intervalles de confiance par scène, 161 tests (96~\% de couverture), intégration continue.
 \end{itemize}
 \end{encadre}
+
+\vspace{0.6em}
+\noindent
+\begin{minipage}[t]{0.235\linewidth}\chiffre{0,784}{SSIM test LOL\\(gamma : 0,658)}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\chiffre{0,236}{LPIPS test LOL\\(gamma : 0,319)}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\chiffre{A$<$B$<$C}{mAP ExDark\\0,382 / 0,391 / 0,432}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\chiffre{96~\%}{couverture des tests\\161 tests}\end{minipage}
 
 \newpage
 \tableofcontents
