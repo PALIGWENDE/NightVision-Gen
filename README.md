@@ -6,6 +6,36 @@ Amélioration de scènes nocturnes par **diffusion conditionnelle guidée par Re
 **Architecture imposée** : un DDPM conditionnel, entraîné **depuis zéro**, guidé par une carte
 d'illumination de type Retinex. Retinex est un guide, la diffusion est le générateur.
 
+## Résultats en bref
+
+Rapport complet : [reports/latex/main.tex](reports/latex/main.tex) · tableaux :
+[reports/RESULTATS.md](reports/RESULTATS.md) · intervalles de confiance :
+[reports/INTERVALLES.md](reports/INTERVALLES.md).
+
+**Test LOL-v2 Real** (100 paires, mesuré une seule fois, modèle choisi sur la validation) :
+
+| Méthode | PSNR ↑ | SSIM ↑ | LPIPS ↓ |
+|---|---|---|---|
+| Image sombre | 9,72 | 0,199 | 0,519 |
+| Gamma 0,4 | 18,75 | 0,658 | 0,319 |
+| CLAHE | 11,54 | 0,423 | 0,424 |
+| A / B / C | 16,26 / 16,86 / 16,03 | 0,768 / 0,534 / 0,781 | 0,247 / 0,329 / 0,247 |
+| **C + exposition (retenu)** | 17,01 | 0,784 | **0,236** |
+| C + exposition, moyenne de 4 tirages | 17,54 | **0,815** | 0,258 |
+
+Le modèle retenu est significativement meilleur que gamma en SSIM et en LPIPS (bootstrap sur les 43
+scènes) ; l'avance de gamma en PSNR n'est pas significative.
+
+**ExDark** (1 000 images stratifiées, Faster R-CNN COCO gelé) :
+
+| Méthode | Image sombre | Gamma | CLAHE | A | B | C | C + exposition |
+|---|---|---|---|---|---|---|---|
+| mAP@0,5 | 0,627 | 0,570 | **0,628** | 0,382 | 0,391 | 0,432 | 0,408 |
+
+La restauration ne rend pas le détecteur meilleur : il est déjà robuste à l'obscurité, et le modèle,
+appris sur des intérieurs, déforme les couleurs des scènes de rue (décalage de domaine). Le guide
+Retinex et la perte de contours aident pourtant aussi sur ExDark (A < B < C).
+
 ## Variantes
 
 | Modèle | Condition du DDPM | Perte | Configuration |
