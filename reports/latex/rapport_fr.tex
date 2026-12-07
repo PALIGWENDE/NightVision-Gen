@@ -1,0 +1,687 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath}
+\usepackage{newpxtext}
+\usepackage{newpxmath}  % fournit déjà les symboles d'amssymb
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+%--- Une seule couleur d'accent, discrète
+\definecolor{accent}{RGB}{0,51,102}
+\definecolor{retenu}{gray}{0.90}
+
+\hypersetup{colorlinks=true, linkcolor=accent, citecolor=accent, urlcolor=accent,
+  pdftitle={NightVision Gen}, pdfsubject={Diffusion conditionnelle guidée par Retinex},
+  pdfauthor={Mouaad Amalik, Steven Hassane Kabre, Soufiane Saddoun, Hamza Atmani}}
+
+%--- Titres
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{}{}[.]
+\titlespacing*{\section}{0pt}{3ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+%--- En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}
+\fancyhead[L]{\small\itshape\nouppercase{\leftmark}}
+\fancyhead[R]{\small\scshape NightVision Gen}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+%--- Encadrés et tableaux
+\newtcolorbox{encadre}[1]{enhanced, sharp corners, colback=gray!4, colframe=gray!55, boxrule=0.4pt,
+  left=6pt, right=6pt, fonttitle=\bfseries, coltitle=black, colbacktitle=gray!14, title={#1}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\ligneretenue}{\rowcolor{retenu}}
+\renewcommand{\arraystretch}{1.12}
+\setlist{itemsep=2pt, topsep=4pt}
+\captionsetup{font=small, labelfont=bf, labelsep=period}
+
+\begin{document}
+
+%=====================================================================
+% Page de titre
+\begin{titlepage}
+\centering
+{\scshape\large Déploiement des systèmes intelligents\par}
+\vspace{0.2cm}
+{\large Projet --- Fiche 10\par}
+
+\vspace{1.8cm}
+\rule{\linewidth}{0.8pt}\par
+\vspace{0.5cm}
+{\fontsize{30}{36}\selectfont\bfseries\color{accent} NightVision Gen\par}
+\vspace{0.4cm}
+{\Large Amélioration de scènes nocturnes par diffusion\\[0.15em]
+conditionnelle guidée par Retinex\par}
+\vspace{0.4cm}
+\rule{\linewidth}{0.8pt}\par
+
+\vspace{1.2cm}
+\includegraphics[width=0.85\linewidth,height=7cm,keepaspectratio]{figures/exdark_detections_00034.jpg}\par
+\vspace{0.2cm}
+{\small\itshape Détections d'un Faster R-CNN gelé sur une image ExDark, avant (à gauche) et après
+restauration (à droite).\par}
+
+\vfill
+\begin{minipage}[t]{0.55\linewidth}\raggedright
+  {\itshape Réalisé par}\\[0.3em]
+  Mouaad \textsc{Amalik}\\
+  Steven Hassane \textsc{Kabre}\\
+  Soufiane \textsc{Saddoun}\\
+  Hamza \textsc{Atmani}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}\raggedleft
+  {\itshape Date}\\[0.3em]
+  \today
+\end{minipage}
+
+\vspace{1.2cm}
+{\small Code source : \url{https://github.com/PALIGWENDE/NightVision-Gen}\par}
+\end{titlepage}
+
+%=====================================================================
+\begin{abstract}
+Nous restaurons des images peu éclairées avec un modèle de diffusion (DDPM) conditionnel entraîné
+depuis zéro, guidé par une carte d'illumination de type Retinex. Trois variantes sont comparées :
+A (image sombre seule), B (+ carte d'illumination) et C (+ perte de conservation des contours).
+Nous les comparons aux méthodes classiques gamma et CLAHE sur LOL-v2 Real (PSNR, SSIM, LPIPS), puis nous
+mesurons leur utilité pour la détection d'objets sur ExDark avec un détecteur COCO gelé (mAP, rappel,
+NIQE). Une perte d'exposition ajoutée en cours de projet corrige la surexposition des trois variantes.
+Le modèle retenu sur la validation (C + exposition) atteint 17,0~dB et un SSIM de 0,784 sur le test LOL,
+avec la meilleure qualité perçue (LPIPS 0,236). La moyenne de quatre tirages monte à 17,5~dB et 0,815
+de SSIM, pour un temps de calcul cinq fois plus long. En revanche, sur ExDark, la restauration
+\emph{dégrade} la détection : la mAP du détecteur gelé passe de 0,627 sur les images brutes à 0,408
+après restauration. Le modèle, appris sur des intérieurs de LOL, déforme les couleurs et invente des
+textures sous les éclairages qu'il n'a jamais vus. Ce décalage de domaine est analysé en détail.
+\end{abstract}
+
+\begin{encadre}{En bref}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Ce que nous avons construit} : un DDPM conditionnel de 13,6~M de paramètres, entraîné
+        depuis zéro sur 619 paires LOL-v2, guidé par une carte d'illumination MaxRGB.
+  \item \textbf{Qualité d'image (test LOL)} : SSIM 0,784 et LPIPS 0,236, significativement meilleurs
+        que gamma (0,658 et 0,319) et CLAHE ; l'avance de gamma en PSNR n'est pas significative.
+  \item \textbf{Détection (ExDark)} : la restauration fait baisser la mAP d'un détecteur COCO gelé
+        (0,627 $\rightarrow$ 0,408), à cause du décalage de domaine entre LOL et ExDark. Sur
+        ExDark, A $<$ B $<$ C (mAP 0,382, 0,391, 0,432) : le guide Retinex et la perte de contours
+        préservent mieux les objets.
+  \item \textbf{Rigueur} : validation tirée du train par scènes, contrôle automatique des fuites,
+        intervalles de confiance par scène, 161 tests (96~\% de couverture), intégration continue.
+\end{itemize}
+\end{encadre}
+
+\newpage
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Problème et objectifs}
+
+Une photo prise de nuit est sombre, bruitée et pauvre en contraste : les objets y sont mal visibles pour
+un humain comme pour un détecteur. Le but est de \emph{restaurer la visibilité sans altérer les objets
+utiles à la détection}. La fiche impose l'architecture :
+\begin{itemize}
+  \item un \textbf{DDPM conditionnel entraîné depuis zéro} : c'est lui qui génère l'image éclaircie ;
+  \item un \textbf{guide Retinex} : une carte d'illumination estimée sur l'image sombre, concaténée à la
+        condition du DDPM. Elle guide la génération mais ne produit pas l'image ;
+  \item des \textbf{patchs de 128~px} pour l'entraînement.
+\end{itemize}
+Le travail demandé compare trois variantes (A, B, C), deux références classiques (gamma et CLAHE), et
+mesure à la fois la qualité d'image sur LOL et l'utilité pour la détection sur ExDark.
+
+%=====================================================================
+\section{Données et protocole}
+
+\subsection{LOL-v2 Real : entraînement et qualité d'image}
+LOL-v2 Real contient 689 paires d'entraînement et 100 paires de test (image sombre et image de
+référence, 600$\times$400~px). LOL-v1 seul n'a que 15 paires de test, ce que la fiche juge insuffisant :
+nous utilisons donc \textbf{LOL-v2 Real seul}, sans le combiner à LOL-v1.
+
+\paragraph{Une validation prise dans le train, par scènes entières.}
+Le test officiel ne sert qu'à la mesure finale : aucun choix (hyperparamètres, checkpoint, variante)
+n'est fait dessus. La validation est tirée du train (10~\%, graine 42), soit \textbf{619 paires
+d'entraînement et 70 de validation}. Chaque scène de LOL-v2 est photographiée jusqu'à 12 fois avec des
+expositions voisines. Un tirage image par image mettait donc la même scène des deux côtés : nous avons
+mesuré 26 doublons. Le découpage tire maintenant des \emph{scènes entières} (images regroupées quand leur
+corrélation dépasse 0,95) : 253 scènes en train, 43 en test.
+
+\paragraph{Contrôle des fuites.}
+Il est refait automatiquement à chaque entraînement, qui s'arrête si une fuite apparaît
+(tableau~\ref{tab:fuites}). La paire train/test la plus proche (\texttt{00254} et \texttt{00692}) a été
+vérifiée à l'\oe il : ce sont deux scènes différentes.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Couple & Fichiers communs & Scènes communes ($\geq 0{,}95$) & Similarité max. \\
+\midrule
+train / test officiel & 0 & 0 & 0,696 \\
+train / val, tirage image par image (abandonné) & 0 & \textbf{26} & $\geq 0{,}95$ \\
+train / val, tirage par scène (retenu) & 0 & 0 & 0,900 \\
+\bottomrule
+\end{tabular}
+\caption{Contrôle des fuites entre les partitions.}
+\label{tab:fuites}
+\end{table}
+
+\subsection{ExDark : utilité pour la détection}
+ExDark (7\,363 images de nuit, 12 classes) sert \textbf{uniquement à l'évaluation}, jamais à
+l'entraînement. Pour maîtriser le coût d'inférence, nous évaluons un sous-ensemble de \textbf{1\,000
+images stratifié par classe} (graine 42). Les 12 classes d'ExDark ont toutes un équivalent COCO. Le
+détecteur est un Faster R-CNN ResNet-50 FPN~v2 préentraîné sur COCO et \textbf{gelé}. Il est appliqué aux
+mêmes images avant et après restauration. Les métadonnées d'ExDark (type d'éclairage, intérieur ou
+extérieur) servent à ventiler la mAP.
+
+\subsection{Métriques}
+\begin{itemize}
+  \item \textbf{LOL} : PSNR et SSIM (fidélité à la référence), LPIPS (distance perceptuelle, plus bas =
+        mieux).
+  \item \textbf{ExDark} : mAP@0,5 et rappel@0,5 du détecteur gelé, NIQE (qualité sans référence, plus
+        bas = mieux).
+  \item \textbf{Partout} : fraction de pixels saturés (proches de 0 ou de 1), énergie haute fréquence
+        comparée à celle de la référence (indice d'artefacts ou de flou), temps d'inférence par image.
+\end{itemize}
+
+%=====================================================================
+\section{Méthode}
+
+\subsection{Vue d'ensemble}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.7cm, >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners, align=center, font=\small, minimum height=0.9cm, fill=#1},
+  box/.default=white]
+  \node[box=gray!8] (dark) {Image sombre\\$y$ (3 canaux)};
+  \node[box=accent!8, below=of dark] (ill) {Carte d'illumination\\$L = G_\sigma * \max(R,G,B)$};
+  \node[box=gray!8, right=1.2cm of {$(dark)!0.5!(ill)$}] (cond) {Condition\\$c = [y \,\|\, L]$\\(4 canaux)};
+  \node[box=accent!15, right=of cond] (unet) {U-Net\\$\epsilon_\theta(x_t, t, c)$};
+  \node[box=gray!8, above=of unet] (xt) {$x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$};
+  \node[box=gray!8, right=of unet] (out) {DDIM 50 pas\\$\Rightarrow \hat{x}_0$ éclairci};
+  \draw[->] (dark) -- (cond);
+  \draw[->] (dark) -- (ill);
+  \draw[->] (ill) -- (cond);
+  \draw[->] (cond) -- (unet);
+  \draw[->] (xt) -- (unet);
+  \draw[->] (unet) -- (out);
+\end{tikzpicture}
+\caption{Variante B/C : la carte d'illumination est un \emph{guide} concaténé à la condition ; seul le
+DDPM génère l'image. La variante A n'utilise que $y$ (condition à 3 canaux).}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Le DDPM conditionnel}
+Le modèle de diffusion apprend à retirer le bruit d'une image de référence $x_0$ bruitée en
+$x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$, avec $t \in \{0,\dots,999\}$ et un
+planning cosinus. Un U-Net prédit le bruit $\epsilon$ à partir de $x_t$, de $t$ et de la condition $c$
+(concaténée à $x_t$ en entrée). Ce U-Net a 64 canaux de base, des multiplicateurs $(1,2,2,4)$, une
+auto-attention au niveau le plus profond, du GroupNorm et un dropout de 0,1, soit 13,6~M de
+paramètres. Il est \textbf{entraîné depuis zéro}, sans aucun poids préentraîné.
+
+À l'inférence, l'image est générée par DDIM~\cite{ddim} en 50 pas, de façon déterministe ($\eta=0$,
+graine fixée), sur l'image entière : le réseau est entièrement convolutif.
+
+\subsection{Le guide Retinex}
+Selon Retinex, une image est le produit d'une réflectance et d'une illumination. Nous estimons
+l'illumination \textbf{sans apprentissage} : $L = G_\sigma * \max(R,G,B)$, avec $\sigma = 3$, bornée
+dans $[\varepsilon, 1]$. Ce choix a trois avantages :
+\begin{itemize}
+  \item \textbf{aucune fuite possible}, puisque rien n'est appris ;
+  \item \textbf{le même guide sur LOL et sur ExDark} : une décomposition RetinexNet apprise sur LOL
+        ajouterait son propre décalage de domaine ;
+  \item \textbf{un coût négligeable}, quelques millisecondes.
+\end{itemize}
+Sa limite : sous un éclairage coloré (lampadaires au sodium), le maximum des canaux surestime
+l'illumination.
+
+\subsection{Les variantes et les pertes}
+\begin{itemize}
+  \item \textbf{A} : condition $= y$ ; perte $\mathcal{L}_\epsilon = \|\epsilon - \epsilon_\theta\|^2$.
+  \item \textbf{B} : condition $= [y \,\|\, L]$ ; même perte.
+  \item \textbf{C} : comme B, plus une perte de contours sur l'image prédite
+        $\hat{x}_0$ : $\lambda_c\,\bar\alpha_t\,\|\mathrm{Sobel}(\hat{x}_0) - \mathrm{Sobel}(x_0)\|_1$,
+        avec $\lambda_c = 0{,}1$.
+  \item \textbf{+ exposition} (ajoutée après analyse, section~\ref{sec:ablation}) :
+        $\lambda_e\,\bar\alpha_t\,\|\mu_{16}(\hat{x}_0) - \mu_{16}(x_0)\|_1$, où $\mu_{16}$ est la
+        moyenne par blocs de 16~px et par canal, avec $\lambda_e = 1$.
+\end{itemize}
+Le facteur $\bar\alpha_t$ donne peu de poids aux pertes sur $\hat{x}_0$ aux pas très bruités, où
+$\hat{x}_0$ n'est pas encore fiable.
+
+\subsection{Entraînement}
+Patchs aléatoires de 128~px, découpés au même endroit dans les deux images, avec retournements. Lots de
+16, AdamW (taux d'apprentissage $2\cdot10^{-4}$), précision mixte, gradient borné à 1, moyenne mobile
+exponentielle des poids (EMA 0,999). Une validation (DDIM 10 pas) a lieu tous les 5\,000 pas, et le
+meilleur checkpoint est retenu sur le PSNR de \emph{validation}. Le sur-apprentissage apparaît vers
+20\,000 pas avec seulement 619 images : les modèles A, B et C ont été entraînés 30\,000 pas (meilleurs
+checkpoints à 20k, 30k et 20k pas), les variantes « exposition » 20\,000 pas. Sur une RTX~3070 Laptop
+(8~Go), comptez environ 2~h~30 par modèle.
+
+%=====================================================================
+\section{Mise en œuvre et qualité logicielle}
+Le code (\texttt{src/nightvision}) suit les règles du cours :
+\begin{itemize}
+  \item interfaces \texttt{Enhancer}, \texttt{IlluminationEstimator}, \texttt{Detector} et
+        \texttt{MetricLogger} : une nouvelle méthode s'ajoute sans modifier l'orchestration (SOLID) ;
+  \item configuration hors du code, avec un YAML par expérience ;
+  \item PEP~8 vérifié par ruff, complexité cyclomatique $\leq 10$, docstrings ;
+  \item 161 tests pytest, \textbf{couverture de 96~\%} ;
+  \item intégration continue (GitHub Actions), Dockerfile, configuration SonarQube ;
+  \item un script \texttt{check\_rules.py} qui vérifie automatiquement 11 règles du projet après chaque
+        modification, dont : DDPM sans poids préentraînés, ExDark absent de l'entraînement, patchs de
+        128~px.
+\end{itemize}
+L'entraînement et l'évaluation sont \textbf{reprenables} : sauvegarde toutes les 10 minutes, reprise
+automatique après un plantage. L'évaluation s'arrête quand le secteur est coupé (sur batterie, le GPU
+d'un portable est bridé) et refuse de s'exécuter sans GPU, ce qui fausserait les temps mesurés. Chaque
+checkpoint contient sa configuration et les graines sont fixées (reproductibilité).
+
+%=====================================================================
+\section{Résultats}
+
+\subsection{Choix du modèle sur la validation}
+Tous les choix ont été faits sur les 70 images de validation (tableau~\ref{tab:val}), avant toute mesure
+sur le test.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Méthode & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & Écart de luminosité \\
+\midrule
+Gamma 0,4 & 13,33 & 0,404 & 0,703 & $-0{,}135$ \\
+\midrule
+A & 16,05 & 0,720 & 0,327 & $+0{,}081$ \\
+B & 15,47 & 0,448 & 0,535 & $+0{,}066$ \\
+C & 15,44 & 0,721 & 0,335 & $+0{,}085$ \\
+\midrule
+A + exposition & 16,84 & 0,738 & 0,326 & $+0{,}060$ \\
+B + exposition & 16,74 & 0,739 & 0,330 & $+0{,}065$ \\
+\ligneretenue\textbf{C + exposition (retenu)} & 17,06 & 0,745 & \best{0,289} & $+0{,}062$ \\
+C + exposition ($\lambda_e = 3$) & 16,34 & 0,731 & 0,321 & $+0{,}069$ \\
+C + exposition + augmentation & 16,61 & 0,733 & 0,322 & $+0{,}083$ \\
+C + exposition, moyenne de 4 tirages & \best{17,50} & \best{0,766} & 0,296 & $+0{,}061$ \\
+\bottomrule
+\end{tabular}
+\caption{Validation (70 paires tirées du train, DDIM 50 pas). Écart de luminosité : moyenne de la
+sortie moins celle de la référence (0,407).}
+\label{tab:val}
+\end{table}
+
+\subsection{Mesure finale sur le test LOL}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+Méthode & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & Saturés & HF / réf. & Temps \\
+\midrule
+Sombre (entrée) & 9,72 & 0,199 & 0,519 & 31,3~\% & 0,34 & -- \\
+Gamma 0,4 & \best{18,75} & 0,658 & 0,319 & 16,0~\% & 1,02 & < 1~ms \\
+CLAHE & 11,54 & 0,423 & 0,424 & 0,4~\% & 0,73 & < 1~ms \\
+\midrule
+A & 16,26 & 0,768 & 0,247 & 0,4~\% & 0,86 & 5,9~s \\
+B & 16,86 & 0,534 & 0,329 & 0,3~\% & 1,47 & 5,2~s \\
+C & 16,03 & 0,781 & 0,247 & 0,8~\% & 0,92 & 5,1~s \\
+\midrule
+A + exposition & 17,44 & 0,798 & 0,261 & 0,3~\% & 0,85 & 5,2~s \\
+B + exposition & 17,02 & 0,798 & 0,266 & 0,2~\% & 0,81 & 6,0~s \\
+\ligneretenue\textbf{C + exposition (retenu)} & 17,01 & 0,784 & \best{0,236} & 0,6~\% & 1,02 & 5,3~s \\
+C + exposition ($\lambda_e = 3$) & 16,45 & 0,776 & 0,254 & 2,2~\% & 0,99 & 5,2~s \\
+C + exposition + augmentation & 16,58 & 0,771 & 0,271 & 0,3~\% & 0,90 & 5,2~s \\
+C + exposition, moyenne de 4 & 17,54 & \best{0,815} & 0,258 & 0,05~\% & 0,92 & 26,0~s \\
+\bottomrule
+\end{tabular}
+\caption{Test LOL-v2 Real (100 paires, 43 scènes), mesuré une seule fois à la fin. Saturés : pixels
+proches de 0 ou de 1. HF / réf. : énergie haute fréquence divisée par celle de la référence (1 = même
+niveau de détail). Temps sur RTX~3070 Laptop, image 600$\times$400, DDIM 50 pas.}
+\label{tab:test}
+\end{table}
+
+\paragraph{Lecture.}
+\begin{itemize}
+  \item Les modèles de diffusion dépassent nettement les deux références en \textbf{structure} (SSIM
+        de 0,78 à 0,82 contre 0,66 pour gamma) et en \textbf{qualité perçue} (LPIPS de 0,24 contre
+        0,32).
+  \item \textbf{Gamma a le meilleur PSNR (18,75~dB), mais c'est trompeur.} Il conserve la luminosité
+        moyenne de la scène, ce que le PSNR récompense fortement. En revanche, il amplifie le bruit
+        (SSIM de 0,66) et sature 16~\% des pixels.
+  \item \textbf{CLAHE} égalise le contraste local sans corriger l'exposition globale : 11,5~dB.
+  \item Le classement des variantes est le même sur le test et sur la validation : la perte
+        d'exposition aide les trois variantes, et la moyenne de quatre tirages donne le meilleur PSNR et
+        le meilleur SSIM.
+  \item Le tableau~\ref{tab:test} ne fait pas de choix : C + exposition reste le modèle retenu, même si
+        A + exposition a un PSNR un peu plus élevé sur le test.
+\end{itemize}
+\paragraph{Les écarts sont-ils significatifs ?}
+Les 100 images de test ne couvrent que 43 scènes, et les images d'une même scène sont corrélées. Nous
+calculons donc les intervalles de confiance à 95~\% par \emph{bootstrap sur les scènes} : 2\,000
+tirages de scènes entières avec remise (tableau~\ref{tab:ic}). Pour comparer deux méthodes, nous
+mesurons l'écart image par image, puis son intervalle. L'écart est significatif si cet intervalle
+exclut 0.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+C + exposition $-$ méthode & PSNR (dB) & SSIM & LPIPS \\
+\midrule
+Gamma 0,4 & $-1{,}75$ [$-3{,}84$ ; 0,30] & \textbf{+0,126} [0,077 ; 0,172] & \textbf{$-$0,082} [$-$0,130 ; $-$0,030] \\
+CLAHE & \textbf{+5,47} [3,88 ; 6,99] & \textbf{+0,361} [0,299 ; 0,415] & \textbf{$-$0,188} [$-$0,236 ; $-$0,133] \\
+C (sans exposition) & \textbf{+0,97} [0,66 ; 1,27] & +0,003 [$-$0,008 ; 0,013] & $-$0,011 [$-$0,021 ; 0,004] \\
+A + exposition & \textbf{$-$0,43} [$-$0,59 ; $-$0,28] & \textbf{$-$0,014} [$-$0,027 ; $-$0,005] & \textbf{$-$0,025} [$-$0,035 ; $-$0,012] \\
+B + exposition & $-$0,01 [$-$0,22 ; 0,18] & \textbf{$-$0,014} [$-$0,027 ; $-$0,004] & \textbf{$-$0,030} [$-$0,041 ; $-$0,016] \\
+Moyenne de 4 & \textbf{$-$0,53} [$-$0,85 ; $-$0,28] & \textbf{$-$0,032} [$-$0,040 ; $-$0,024] & \textbf{$-$0,022} [$-$0,035 ; $-$0,007] \\
+\bottomrule
+\end{tabular}
+\caption{Écart entre le modèle retenu et les autres méthodes sur le test LOL, avec l'intervalle de
+confiance à 95~\% (bootstrap sur 43 scènes). En gras : écart significatif. Pour le LPIPS, un écart
+négatif est en faveur de C + exposition.}
+\label{tab:ic}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{L'avance de gamma en PSNR n'est pas significative} : $-1{,}75$~dB, avec un intervalle
+        qui contient 0. En revanche, notre modèle est significativement meilleur en SSIM et en LPIPS.
+        Gamma n'est donc pas « meilleur » sur LOL : il est comparable en fidélité moyenne et nettement
+        moins bon en structure et en qualité perçue.
+  \item \textbf{La perte d'exposition apporte un gain significatif} : +0,97~dB de C à C + exposition.
+  \item \textbf{A + exposition et B + exposition font significativement mieux que C + exposition} en
+        PSNR (pour A) et en SSIM, alors que la validation, qui a servi au choix, disait l'inverse. Les
+        écarts restent petits (0,01 à 0,03 de SSIM). La perte de contours n'apporte donc pas de gain
+        mesurable une fois la perte d'exposition ajoutée : c'est un résultat honnête de l'ablation, que
+        nous ne corrigeons pas a posteriori.
+  \item \textbf{La moyenne de quatre tirages} est significativement meilleure sur les trois métriques.
+\end{itemize}
+
+\subsection{Ablation}
+\label{sec:ablation}
+
+\paragraph{A $\rightarrow$ B : la carte d'illumination.}
+Sans perte d'exposition, B a le meilleur PSNR du trio (16,86~dB) mais le pire SSIM (0,534) : ses sorties
+sont bruitées, avec une énergie haute fréquence 1,47 fois celle de la référence. La cause est un défaut
+de protocole que nous avons identifié : le meilleur checkpoint de B était choisi sur le seul PSNR de
+validation, qui a retenu le dernier pas (30k) alors que le SSIM s'était effondré. Avec la perte
+d'exposition, B se stabilise (SSIM 0,798) et rejoint A et C.
+
+\paragraph{B $\rightarrow$ C : la perte de contours.}
+Elle améliore le SSIM (0,534 $\rightarrow$ 0,781) et ramène les hautes fréquences au niveau de la
+référence (0,92). Elle réduit donc les artefacts sans lisser l'image.
+
+\paragraph{La perte d'exposition.}
+Sur la validation, les trois variantes \textbf{surexposaient} l'image (+0,066 à +0,085 de luminosité
+moyenne, soit environ +20~\%). La perte d'exposition compare les moyennes par blocs de 16~px et par
+canal. Elle réduit cet écart et apporte de +0,8 à +1,6~dB de PSNR selon la variante (validation). Avec
+un poids de 3 au lieu de 1, le résultat se dégrade : 16,34~dB, et 2,2~\% de pixels saturés sur le test.
+
+\paragraph{L'augmentation des données.}
+Rotations de 90°, variation d'exposition de l'image sombre ($\times$0,67 à $\times$1,5) et bruit de
+capteur. Elle fait \emph{baisser} le score (17,06 $\rightarrow$ 16,61~dB en validation) et rend la
+surexposition (+0,083). Notre explication : faire varier l'exposition de l'entrée sans changer la
+référence casse le lien entre la luminosité de l'image sombre et celle de la référence, un indice dont
+le modèle se sert. Ce n'est qu'une hypothèse : une augmentation sans variation d'exposition reste à
+tester.
+
+\paragraph{La moyenne de plusieurs tirages.}
+En moyennant quatre tirages DDIM partant de bruits différents, la variance de l'échantillonneur
+diminue : +0,4 à +0,5~dB de PSNR et +0,02 à +0,03 de SSIM. Le LPIPS se dégrade un peu (l'image est plus
+lisse) et le temps passe de 5 à 26~s par image.
+
+%=====================================================================
+\subsection{Utilité pour la détection sur ExDark}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Méthode & mAP@0,5 $\uparrow$ & Rappel@0,5 $\uparrow$ & NIQE $\downarrow$ & Saturés & Temps \\
+\midrule
+Sombre (référence) & 0,627 & 0,804 & 4,92 & 29,9~\% & -- \\
+Gamma 0,4 & 0,570 & 0,760 & 4,35 & 17,8~\% & 2~ms \\
+CLAHE & \best{0,628} & \best{0,809} & \best{4,34} & 3,1~\% & 16~ms \\
+\midrule
+A & 0,382 & 0,566 & 5,04 & 2,6~\% & 8,0~s \\
+B & 0,391 & 0,580 & 5,29 & 2,8~\% & 8,8~s \\
+C & 0,432 & 0,629 & 4,73 & 2,7~\% & 8,8~s \\
+\ligneretenue\textbf{C + exposition (retenu)} & 0,408 & 0,604 & 5,25 & 5,7~\% & 7,9~s \\
+\bottomrule
+\end{tabular}
+\caption{ExDark, sous-ensemble stratifié de 1\,000 images, détecteur Faster R-CNN COCO gelé. Images
+réduites à 768~px de grand côté pour la diffusion.}
+\label{tab:exdark}
+\end{table}
+
+\paragraph{Ce que montrent déjà les références classiques.}
+\begin{itemize}
+  \item \textbf{Éclaircir n'aide pas forcément le détecteur.} Gamma améliore la qualité perçue (NIQE
+        4,92 $\rightarrow$ 4,35) mais fait \emph{baisser} la mAP de 0,627 à 0,570 (\,$-5{,}7$ points),
+        car il amplifie le bruit et sature les zones claires.
+  \item \textbf{CLAHE} est neutre pour la détection (0,628) et réduit fortement la saturation.
+  \item \textbf{Le détecteur COCO est déjà robuste à l'obscurité} : 0,627 de mAP sur les images brutes.
+        La marge de progrès est donc faible, et une restauration qui modifie la texture des objets peut
+        la dégrader.
+\end{itemize}
+\paragraph{Le modèle retenu dégrade la détection.}
+Après restauration par C + exposition, la mAP chute de \textbf{0,627 à 0,408} ($-21{,}9$ points) et le
+rappel de 0,804 à 0,604. Le NIQE se dégrade aussi (4,92 $\rightarrow$ 5,25) : même sans référence,
+les images restaurées paraissent moins naturelles que les images brutes. La baisse touche
+\emph{toutes} les classes et \emph{tous} les types d'éclairage (tableau~\ref{tab:eclairage}). Elle
+est maximale sous les éclairages les plus éloignés de LOL : fenêtres et contre-jours ($-36$ points),
+crépuscule ($-44$ points), écrans ($-31$ points). Elle est la plus faible sous un éclairage faible et
+uniforme (\emph{Low}, $-10$ points), le cas le plus proche de LOL.
+
+\paragraph{L'ablation sur ExDark.}
+Les variantes A, B et C dégradent toutes la détection, mais dans un ordre net :
+\begin{itemize}
+  \item \textbf{A $\rightarrow$ B} : la carte d'illumination fait passer la mAP de 0,382 à 0,391 et le
+        rappel de 0,566 à 0,580. Le guide Retinex, calculé sans apprentissage, reste valable hors de
+        LOL et aide un peu ;
+  \item \textbf{B $\rightarrow$ C} : la perte de contours apporte le gain le plus net (0,391
+        $\rightarrow$ \textbf{0,432}, rappel 0,629) et le meilleur NIQE des modèles de diffusion
+        (4,73). En préservant les bords, elle préserve ce que le détecteur utilise ;
+  \item \textbf{C $\rightarrow$ C + exposition} : la perte d'exposition, qui améliore LOL de +0,97~dB,
+        fait \emph{redescendre} la mAP à 0,408 et double la part de pixels saturés (2,7 $\rightarrow$
+        5,7~\%). Elle apprend à LOL sa luminosité cible, ce qui pousse les scènes d'ExDark, déjà
+        éclairées par des lampes, vers la surexposition.
+\end{itemize}
+Le meilleur modèle pour LOL n'est donc pas le meilleur pour la détection : C sans perte d'exposition
+serait le choix d'un système orienté détection. Nous gardons pourtant C + exposition comme modèle
+retenu, car il a été choisi sur la validation LOL avant toute mesure sur ExDark, et changer de modèle
+après avoir vu ces résultats reviendrait à choisir sur l'ensemble d'évaluation.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrcccc}
+\toprule
+Éclairage ExDark & Images & Sombre & Gamma & CLAHE & C + exposition \\
+\midrule
+Ambient (ambiant) & 245 & 0,685 & 0,626 & 0,698 & 0,462 \\
+Strong (fort) & 273 & 0,549 & 0,521 & 0,560 & 0,344 \\
+Weak (faible) & 112 & 0,642 & 0,547 & 0,629 & 0,451 \\
+Single (source unique) & 107 & 0,656 & 0,633 & 0,666 & 0,461 \\
+Object (objet éclairé) & 73 & 0,687 & 0,644 & 0,651 & 0,478 \\
+Window (fenêtre) & 57 & 0,678 & 0,613 & 0,716 & 0,315 \\
+Twilight (crépuscule) & 50 & 0,798 & 0,552 & 0,808 & 0,362 \\
+Low (très faible) & 40 & 0,508 & 0,504 & 0,635 & 0,408 \\
+Screen (écran) & 31 & 0,669 & 0,655 & 0,712 & 0,356 \\
+Shadow (ombre) & 12 & 0,768 & 0,821 & 0,801 & 0,567 \\
+\bottomrule
+\end{tabular}
+\caption{mAP@0,5 par type d'éclairage (métadonnées d'ExDark). CLAHE est la seule méthode qui aide
+nettement sur les images très sombres (\emph{Low} : 0,508 $\rightarrow$ 0,635).}
+\label{tab:eclairage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/exdark_detections_00009.jpg}\\[0.4em]
+\includegraphics[width=0.75\linewidth]{figures/exdark_detections_00034.jpg}
+\caption{Détections avant (à gauche) et après restauration par C + exposition (à droite), avec le même
+détecteur gelé. Les objets principaux restent détectés, mais les couleurs dérivent (ciel orange rendu
+bleu, herbe cyan, teinte rose), des textures sont inventées dans le ciel et sur le sol, et les petits
+objets lointains (voitures, bouteille) ne sont plus détectés.}
+\label{fig:detections}
+\end{figure}
+
+%=====================================================================
+\section{Analyse des échecs}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/galerie_validation.png}
+\caption{Validation : sept images classées de la mieux à la moins bien restaurée. De gauche à droite :
+entrée sombre, gamma, C, C + exposition, C + exposition (moyenne de 4), référence. Les scores sont le
+PSNR et le SSIM de chaque image.}
+\label{fig:galerie}
+\end{figure}
+
+\paragraph{1. Une dominante froide sur les scènes chaudes.}
+C'est l'échec principal (figure~\ref{fig:galerie}, images 00387, 00385 et 00460). La référence est dorée,
+et nos modèles la rendent gris-bleu. En moyenne sur la validation, C + exposition ajoute +0,145 au canal
+bleu (−0,014 au rouge, +0,056 au vert). La moyenne de quatre tirages réduit l'écart (+0,126) mais tire
+parfois vers le rose. \textbf{Cause probable} : avec des patchs de 128~px, le modèle ne voit jamais la
+scène entière et ne peut pas savoir si son éclairage d'ensemble est chaud ou froid. Une correction de
+teinte a posteriori (recaler les proportions des canaux sur celles de l'entrée) a été testée et
+abandonnée : sur LOL, la teinte de l'image sombre est elle-même loin de celle de la référence. La piste
+retenue pour la suite est de fournir au modèle une vignette globale de l'image (par exemple 8$\times$8),
+en plus du patch.
+
+\paragraph{2. Les images presque noires.}
+Quand l'entrée ne contient presque plus de signal (00433, PSNR 10~dB), le modèle invente des formes
+floues : un modèle génératif \emph{hallucine} là où l'information manque. Pour la détection, c'est un
+risque réel : un objet peut apparaître ou disparaître.
+
+\paragraph{3. Le sur-apprentissage.}
+Avec 619 paires d'entraînement (environ 250 scènes), la validation plafonne vers 15--20k pas, puis le
+SSIM chute. Le budget a été réduit de 100k à 20--30k pas, et le meilleur checkpoint est choisi sur la
+validation.
+
+\paragraph{4. Un choix de checkpoint sur le PSNR seul.}
+Il a produit le B bruité décrit plus haut. Il faudrait combiner le PSNR et le SSIM, et valider avec
+50 pas DDIM plutôt que 10 : le SSIM mesuré à 10 pas pendant l'entraînement s'est révélé trompeur.
+
+\paragraph{5. Le coût d'inférence.}
+5~s par image sur GPU (26~s avec la moyenne de 4) contre moins d'une milliseconde pour gamma : le
+modèle n'est pas utilisable en temps réel en l'état.
+
+%=====================================================================
+\section{Discussion : décalage de domaine et utilité applicative}
+LOL et ExDark diffèrent fortement :
+\begin{itemize}
+  \item \textbf{les scènes} : LOL contient surtout des intérieurs posés et statiques, ExDark des scènes
+        variées, souvent extérieures, avec des sources lumineuses visibles ;
+  \item \textbf{l'éclairage} : LOL est sous-exposé de façon assez uniforme, alors qu'ExDark mélange
+        lampadaires colorés, écrans, ombres et contre-jours ;
+  \item \textbf{la résolution} : les images d'ExDark sont plus grandes et ont été réduites à 768~px.
+\end{itemize}
+Le modèle n'a jamais vu de sources lumineuses fortes ni d'éclairage coloré. Le guide MaxRGB y est aussi
+moins fiable, puisqu'il surestime l'illumination sous les lampes au sodium.
+
+\paragraph{Ce que montrent les résultats.}
+Le décalage de domaine est le facteur dominant. La figure~\ref{fig:detections} montre trois mécanismes :
+\begin{enumerate}
+  \item \textbf{La dérive de couleur} : celle observée sur LOL (dominante froide) devient extrême
+        sous un éclairage coloré. Le ciel orangé des lampadaires est repeint en bleu ou en rose.
+  \item \textbf{Des textures inventées} : dans les grandes zones sombres et uniformes, le modèle
+        génératif produit des motifs qui n'existent pas. Ces motifs peuvent créer de fausses
+        détections ou masquer les vraies.
+  \item \textbf{La perte des petits objets} : les images ExDark sont réduites à 768~px pour la
+        diffusion, puis remises à leur taille. Ajoutée au lissage du modèle, cette étape efface les
+        objets de quelques pixels (voitures lointaines, bouteilles : AP de 0,467 à 0,260).
+\end{enumerate}
+
+\paragraph{Utilité applicative.}
+Dans notre protocole (un détecteur COCO gelé, appliqué tel quel), la restauration par diffusion
+\textbf{n'est pas utile pour la détection : elle est même nuisible}. Ce résultat n'est pas une
+contradiction avec LOL. Le détecteur COCO est déjà robuste à l'obscurité (0,627 de mAP sur les images
+brutes), et toute transformation qui modifie l'apparence des objets l'éloigne de sa distribution
+d'entraînement. Gamma dégrade lui aussi la détection ($-5{,}7$ points), tandis que CLAHE, qui modifie
+le moins l'image, est la seule méthode neutre ou légèrement positive. La qualité perçue n'annonce pas
+l'utilité : gamma et CLAHE ont le même NIQE (4,35 et 4,34) mais pas le même effet sur la mAP. Pour être
+utile en pratique, la restauration devrait :
+\begin{itemize}
+  \item être entraînée sur des scènes proches de l'usage visé (extérieurs, éclairages colorés) ;
+  \item préserver la couleur, par exemple avec le contexte global de l'image ;
+  \item être évaluée \emph{avec} la tâche finale, voire apprise conjointement avec le détecteur.
+\end{itemize}
+
+%=====================================================================
+\section{Limites et perspectives}
+\begin{itemize}
+  \item \textbf{Peu de données} : 619 paires. LOL-v1 pourrait être ajouté, à condition de vérifier
+        qu'aucune scène n'est commune avec le test v2 et de déclarer la combinaison.
+  \item \textbf{Le contexte global} : une vignette basse résolution en condition, contre la dominante
+        de couleur.
+  \item \textbf{L'entraînement} : décroissance du taux d'apprentissage, augmentation sans variation
+        d'exposition, choix du checkpoint sur le PSNR et le SSIM.
+  \item \textbf{La vitesse} : moins de pas DDIM ou distillation, pour approcher le temps réel.
+  \item \textbf{La robustesse statistique} : plusieurs graines d'entraînement ; des intervalles de
+        confiance sur ExDark (bootstrap sur les images).
+  \item \textbf{La moyenne de 4 tirages} n'a pas été évaluée sur ExDark : il aurait fallu environ 10~h
+        de calcul de plus.
+\end{itemize}
+
+%=====================================================================
+\section{Conclusion}
+Un DDPM conditionnel entraîné depuis zéro sur 619 paires restaure correctement la structure des images
+de nuit : SSIM de 0,78 à 0,82 et LPIPS de 0,24 sur le test LOL, bien au-delà de gamma et de CLAHE. La
+carte d'illumination Retinex seule ne suffit pas : la perte de contours et surtout la perte d'exposition
+sont nécessaires pour stabiliser le modèle et corriger sa surexposition. Le défaut restant est une
+dérive de couleur, que nous attribuons au champ de vue limité des patchs de 128~px.
+
+Sur ExDark, ce défaut est fortement amplifié par le décalage de domaine : la mAP d'un détecteur COCO
+gelé passe de 0,627 à 0,408 après restauration. Une meilleure image selon les métriques de LOL n'est
+donc pas une image plus utile pour la détection : la perte d'exposition améliore LOL mais fait baisser
+la mAP (0,432 $\rightarrow$ 0,408), alors que le guide Retinex et la perte de contours aident dans les
+deux cas. Les deux pistes prioritaires sont le contexte global
+de la scène (contre la dérive de couleur) et des données d'entraînement plus proches des scènes
+nocturnes réelles.
+
+\begin{thebibliography}{9}
+\bibitem{ddpm} J.~Ho, A.~Jain, P.~Abbeel. \emph{Denoising Diffusion Probabilistic Models}. NeurIPS, 2020.
+\bibitem{ddim} J.~Song, C.~Meng, S.~Ermon. \emph{Denoising Diffusion Implicit Models}. ICLR, 2021.
+\bibitem{cosine} A.~Nichol, P.~Dhariwal. \emph{Improved Denoising Diffusion Probabilistic Models}. ICML, 2021.
+\bibitem{retinexnet} C.~Wei, W.~Wang, W.~Yang, J.~Liu. \emph{Deep Retinex Decomposition for Low-Light
+  Enhancement} (LOL). BMVC, 2018.
+\bibitem{lolv2} W.~Yang \emph{et al.} \emph{Sparse Gradient Regularized Deep Retinex Network for Robust
+  Low-Light Image Enhancement} (LOL-v2). IEEE TIP, 2021.
+\bibitem{exdark} Y.~P.~Loh, C.~S.~Chan. \emph{Getting to Know Low-Light Images with the Exclusively Dark
+  Dataset}. CVIU, 2019.
+\bibitem{lpips} R.~Zhang \emph{et al.} \emph{The Unreasonable Effectiveness of Deep Features as a
+  Perceptual Metric}. CVPR, 2018.
+\end{thebibliography}
+
+\appendix
+\section{Reproduire les résultats}
+\begin{verbatim}
+python scripts/download_data.py                       # LOL-v2 Real et ExDark
+python -m nightvision.cli.train_all --configs configs/model_c_expo.yaml
+python -m nightvision.cli.evaluate --checkpoint models/model_c_expo/best.pt \
+       --dataset lol --split val                      # choix du modèle
+python -m nightvision.cli.evaluate_all                # évaluation finale (test + ExDark)
+python -m nightvision.cli.report                      # tableaux (reports/RESULTATS.md)
+python -m nightvision.cli.confidence                  # intervalles par scène (INTERVALLES.md)
+python scripts/check_rules.py                         # 11 règles du projet
+\end{verbatim}
+
+\end{document}
