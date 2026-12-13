@@ -2,15 +2,15 @@
 
 ## 1. NightVision Gen
 
-Mouaad (30 s). Bonjour, voici NightVision Gen, la fiche 10 : éclaircir des photos de nuit avec un modèle de diffusion que nous avons entraîné nous-mêmes, depuis zéro, guidé par une carte d'illumination. Plan : problématique, modèle, résultats.
+Mouad (30 s). Bonjour, voici NightVision Gen, la fiche 10 : éclaircir des photos de nuit avec un modèle de diffusion que nous avons entraîné nous-mêmes, depuis zéro, guidé par une carte d'illumination. Plan : problématique, modèle, résultats.
 
 ## 2. Rendre visible ce qui est dans le noir, sans abîmer les objets utiles
 
-Mouaad (1 min). Trois difficultés : sombre, bruitée, couleurs faussées. Applications : vidéosurveillance, conduite, téléphones. Deux questions différentes : la fidélité, mesurée sur LOL-v2 où l'on a la vraie photo ; l'utilité pour un détecteur, mesurée sur ExDark. Ces deux questions n'auront pas la même réponse : c'est le fil rouge.
+Mouad (1 min). Trois difficultés : sombre, bruitée, couleurs faussées. Applications : vidéosurveillance, conduite, téléphones. Deux questions différentes : la fidélité, mesurée sur LOL-v2 où l'on a la vraie photo ; l'utilité pour un détecteur, mesurée sur ExDark. Ces deux questions n'auront pas la même réponse : c'est le fil rouge.
 
 ## 3. Deux jeux de données, un découpage sans fuite
 
-Mouaad (1 min 15). LOL-v2 donne des paires alignées. ExDark donne de vraies scènes de nuit avec des objets annotés, uniquement pour l'évaluation. Manipulation importante : un tirage au hasard mettait 26 scènes quasi identiques des deux côtés. Nous regroupons les images en scènes et tirons des scènes entières. Validation prise dans le train, test utilisé une seule fois à la fin. Je passe la parole à Steven.
+Mouad (1 min 15). LOL-v2 donne des paires alignées. ExDark donne de vraies scènes de nuit avec des objets annotés, uniquement pour l'évaluation. Manipulation importante : un tirage au hasard mettait 26 scènes quasi identiques des deux côtés. Nous regroupons les images en scènes et tirons des scènes entières. Validation prise dans le train, test utilisé une seule fois à la fin. Je passe la parole à Steven.
 
 ## 4. Diffusion conditionnelle + guide Retinex
 

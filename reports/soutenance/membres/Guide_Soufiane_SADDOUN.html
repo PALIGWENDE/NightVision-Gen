@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Guide Soufiane SADDOUN</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 18mm 17mm 20mm; }
+* { box-sizing: border-box; }
+body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; color: #1A2033; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+h1, h2, h3 { font-family: 'Space Grotesk', 'Segoe UI', Arial, sans-serif; color: #14192B; }
+h1 { font-size: 26pt; margin: 0 0 6pt; line-height: 1.1; }
+h2 { font-size: 15pt; margin: 22pt 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid #E3A33B; break-after: avoid; }
+h3 { font-size: 12pt; margin: 14pt 0 5pt; color: #1F3A5F; break-after: avoid; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+li { margin-bottom: 3pt; }
+.couv { background: #14192B; color: #F2EFE8; padding: 26pt 26pt 22pt; border-radius: 8pt; margin-bottom: 14pt; }
+.couv h1 { color: #F2EFE8; }
+.couv .sur { color: #E3A33B; font-size: 9pt; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; margin-bottom: 8pt; }
+.couv p { color: #D8D3C8; }
+.encadre { border: 1.5px solid #E2DED5; border-left: 5px solid #1F3A5F; border-radius: 5pt; padding: 8pt 11pt; margin: 8pt 0 10pt; background: #FAFAF7; break-inside: avoid; }
+.encadre.ambre { border-left-color: #E3A33B; background: #FDF7EA; }
+.encadre p:last-child, .encadre ul:last-child { margin-bottom: 0; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+th, td { border-bottom: 1px solid #E2DED5; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+th { background: #1F3A5F; color: #F7F6F2; font-weight: 600; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.r td { background: #FBEFD3; font-weight: 600; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #EEF2F7; padding: 0 3pt; border-radius: 3pt; }
+.formule { font-family: Cambria, 'Times New Roman', serif; font-size: 11.5pt; text-align: center; margin: 6pt 0 8pt; }
+.qa { break-inside: avoid; margin-bottom: 9pt; }
+.qa .q { font-weight: 700; color: #14192B; margin-bottom: 2pt; }
+.qa .a { margin: 0 0 0 10pt; padding-left: 8pt; border-left: 2px solid #E3A33B; }
+.slide { break-inside: avoid; border: 1px solid #E2DED5; border-radius: 5pt; padding: 8pt 11pt; margin-bottom: 8pt; }
+.slide .t { font-weight: 700; color: #1F3A5F; }
+.lex td:first-child { width: 28%; font-weight: 600; }
+img.fig { width: 100%; border-radius: 4pt; margin: 4pt 0 2pt; }
+.leg { font-size: 8.5pt; color: #4A5568; margin-bottom: 9pt; }
+.saut { break-before: page; }
+.svgbox { border: 1px solid #E2DED5; border-radius: 5pt; padding: 6pt; margin: 6pt 0 4pt; }
+</style></head><body>
+<div class="couv"><p class="sur">NightVision Gen · Guide de soutenance</p><h1>Soufiane SADDOUN</h1>
+<p style="font-size:13pt;color:#F2EFE8;margin-bottom:4pt"><b>Ta partie : Évaluation et résultats</b></p>
+<p>Slides 7, 8 · temps de parole ≈ 2 min 30</p></div>
+<div class="encadre"><p><b>Ton objectif.</b> Tu présentes ce que valent nos modèles : les mesures sur LOL, les tests statistiques et la détection sur ExDark. Tu dois savoir expliquer chaque métrique simplement, pourquoi gamma a le meilleur PSNR, et ce que veut dire « significatif ».</p></div>
+<p>Ce guide contient : le projet en bref et l'architecture (à connaître par toute l'équipe), tes slides et ton texte,
+ta partie expliquée en profondeur, les technologies, où trouver ta partie dans le code et le papier, les questions
+probables du jury avec leurs réponses, et un lexique. Tous les chiffres viennent des fichiers de résultats du projet.</p>
+
+<h2>1. Le projet en deux minutes</h2>
+<p><b>Le problème.</b> Une photo prise de nuit est sombre, bruitée et ses couleurs sont faussées par
+l'éclairage. On veut la rendre lisible <b>sans abîmer les objets</b> qu'un système automatique
+(vidéosurveillance, voiture, téléphone) doit reconnaître.</p>
+<p><b>La consigne (fiche 10).</b> Utiliser un modèle de diffusion conditionnel (DDPM) <b>entraîné depuis
+zéro</b>, guidé par une carte d'illumination de type <b>Retinex</b>. Retinex est un <b>guide</b>, pas le
+générateur : c'est toujours le DDPM qui fabrique l'image.</p>
+<p><b>Les deux questions du projet.</b></p>
+<ul>
+<li><b>Q1, fidélité</b> : l'image restaurée ressemble-t-elle à la vraie photo bien éclairée ? Mesuré sur
+<b>LOL-v2 Real</b> (paires sombre / éclairée) avec PSNR, SSIM et LPIPS.</li>
+<li><b>Q2, utilité</b> : l'image restaurée aide-t-elle un détecteur d'objets ? Mesuré sur <b>ExDark</b>
+(vraies photos de nuit annotées) avec la mAP d'un Faster R-CNN gelé.</li>
+</ul>
+<div class="encadre ambre"><p><b>Le message à retenir :</b> notre modèle est significativement meilleur que les
+méthodes classiques pour l'œil (SSIM, LPIPS), mais il <b>n'aide pas</b> le détecteur. Une meilleure image pour
+l'œil n'est pas une image plus utile pour la machine. Toute l'équipe doit savoir dire cette phrase et
+l'expliquer.</p></div>
+
+<h3>Les variantes (à connaître par cœur)</h3>
+<table>
+<tr><th>Nom</th><th>Ce que le modèle reçoit</th><th>Ce qu'on lui demande d'optimiser</th></tr>
+<tr><td>A</td><td>la photo sombre seule</td><td>prédire le bruit</td></tr>
+<tr><td>B</td><td>photo sombre + carte d'illumination</td><td>prédire le bruit</td></tr>
+<tr><td>C</td><td>photo sombre + carte d'illumination</td><td>prédire le bruit + garder les contours</td></tr>
+<tr><td>« + exposition »</td><td>comme A, B ou C</td><td>+ garder la bonne luminosité par blocs de 16 px</td></tr>
+<tr class="r"><td>Modèle retenu</td><td colspan="2">C + exposition, choisi sur la validation</td></tr>
+</table>
+<p>Cette progression A → B → C s'appelle une <b>ablation</b> : on ajoute un seul ingrédient à la fois pour
+savoir ce qui sert vraiment.</p>
+
+
+<h2>2. L'architecture, de l'entrée à la sortie</h2>
+<div class="svgbox"><svg viewBox="0 0 1664 470" width="100%" font-family="Inter, Arial, sans-serif">
+    <defs>
+      <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F3A5F"/></marker>
+    </defs>
+    <style>svg path{fill:none}svg marker path{fill:#1F3A5F}</style>
+    <g font-size="21" fill="#1A2033">
+      <!-- Entrées -->
+      <rect x="0" y="20" width="230" height="86" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="115" y="57" text-anchor="middle" font-weight="600">Photo sombre y</text><text x="115" y="86" text-anchor="middle" fill="#4A5568" font-size="18">3 × H × W</text>
+      <rect x="0" y="146" width="230" height="86" rx="10" fill="#fff" stroke="#8A5A00" stroke-width="2"/>
+      <text x="115" y="183" text-anchor="middle" font-weight="600">Carte L (MaxRGB)</text><text x="115" y="212" text-anchor="middle" fill="#4A5568" font-size="18">1 × H × W · B et C</text>
+      <rect x="0" y="272" width="230" height="86" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="115" y="309" text-anchor="middle" font-weight="600">Image bruitée x_t</text><text x="115" y="338" text-anchor="middle" fill="#4A5568" font-size="18">3 × H × W</text>
+      <rect x="0" y="388" width="230" height="64" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="115" y="427" text-anchor="middle" font-weight="600">Pas t (0…999)</text>
+      <path d="M115,106 L115,146" stroke="#8A5A00" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f)"/>
+      <!-- Concat -->
+      <rect x="300" y="100" width="170" height="180" rx="10" fill="#EEF2F7" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="385" y="180" text-anchor="middle" font-weight="600">Concaténation</text><text x="385" y="210" text-anchor="middle" fill="#4A5568" font-size="18">6 ou 7 canaux</text>
+      <path d="M230,63 L300,150" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <path d="M230,189 L300,189" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <path d="M230,315 L300,240" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <!-- U-Net -->
+      <rect x="540" y="60" width="330" height="260" rx="12" fill="#1F3A5F"/>
+      <text x="705" y="118" text-anchor="middle" font-weight="700" fill="#F7F6F2" font-size="26">U-Net conditionnel</text>
+      <text x="705" y="160" text-anchor="middle" fill="#D8DEE8" font-size="19">4 niveaux (64-128-128-256)</text>
+      <text x="705" y="192" text-anchor="middle" fill="#D8DEE8" font-size="19">blocs résiduels + attention</text>
+      <text x="705" y="224" text-anchor="middle" fill="#D8DEE8" font-size="19">GroupNorm, SiLU, dropout 0,1</text>
+      <text x="705" y="268" text-anchor="middle" fill="#E3A33B" font-size="21" font-weight="600">13,6 M paramètres, depuis zéro</text>
+      <path d="M470,190 L540,190" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <path d="M230,420 L705,420 L705,320" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <text x="470" y="410" text-anchor="middle" fill="#4A5568" font-size="17">encodage sinusoïdal du temps</text>
+      <!-- Sortie bruit -->
+      <rect x="940" y="140" width="170" height="100" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="1025" y="185" text-anchor="middle" font-weight="600">Bruit prédit ε̂</text><text x="1025" y="214" text-anchor="middle" fill="#4A5568" font-size="18">→ x̂₀</text>
+      <path d="M870,190 L940,190" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <!-- Entraînement -->
+      <rect x="1180" y="10" width="484" height="160" rx="10" fill="#FBEFD3" stroke="#E3A33B" stroke-width="2"/>
+      <text x="1422" y="46" text-anchor="middle" font-weight="700" fill="#8A5A00">Entraînement : pertes</text>
+      <text x="1200" y="84" font-size="19">• ‖ε − ε̂‖² (toutes variantes)</text>
+      <text x="1200" y="116" font-size="19">• + contours Sobel sur x̂₀, λ = 0,1 (C)</text>
+      <text x="1200" y="148" font-size="19">• + exposition blocs 16 px, λ = 1 (+ expo)</text>
+      <path d="M1110,170 L1180,110" stroke="#8A5A00" stroke-width="2" marker-end="url(#f)"/>
+      <!-- Inférence -->
+      <rect x="1180" y="210" width="484" height="100" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="1422" y="250" text-anchor="middle" font-weight="700">Inférence : DDIM 50 pas</text>
+      <text x="1422" y="282" text-anchor="middle" fill="#4A5568" font-size="18">η = 0, graine 0 → image restaurée x̂</text>
+      <path d="M1110,215 L1180,250" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <rect x="1180" y="350" width="484" height="100" rx="10" fill="#14192B"/>
+      <text x="1422" y="390" text-anchor="middle" font-weight="700" fill="#F2EFE8">Faster R-CNN COCO gelé</text>
+      <text x="1422" y="422" text-anchor="middle" fill="#A9B1C3" font-size="18">boîtes → mAP@0,5 sur ExDark</text>
+      <path d="M1422,310 L1422,350" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+    </g>
+  </svg></div>
+<p class="leg">Schéma du pipeline (slide 5 et figure 1 du papier).</p>
+<ol>
+<li><b>Entrées.</b> La photo sombre <i>y</i> (3 canaux couleur). Pour B et C, la carte d'illumination <i>L</i>
+(1 canal), calculée sans apprentissage : flou gaussien du maximum des trois couleurs. Pendant
+l'entraînement, l'image cible bruitée <i>x<sub>t</sub></i> (3 canaux) et le numéro du pas de bruit <i>t</i>.</li>
+<li><b>Concaténation.</b> On empile ces images en un seul tableau de 6 canaux (A) ou 7 canaux (B, C).</li>
+<li><b>U-Net conditionnel</b> (13,6 millions de paramètres, initialisés au hasard) : il prédit le bruit
+<i>ε̂</i> qui a été ajouté. On en déduit l'image propre estimée <i>x̂<sub>0</sub></i>.</li>
+<li><b>Entraînement.</b> Perte principale : écart au carré entre le vrai bruit et le bruit prédit.
+Variante C : + perte de contours (Sobel). Variantes « + exposition » : + perte de luminosité par blocs.</li>
+<li><b>Inférence.</b> On part d'un bruit pur et on le nettoie en 50 pas DDIM, en montrant à chaque pas la
+photo sombre. Résultat : l'image restaurée.</li>
+<li><b>Évaluation.</b> Sur LOL, comparaison avec la vraie photo. Sur ExDark, l'image passe dans un
+Faster R-CNN entraîné sur COCO et <b>gelé</b> (jamais réentraîné), qui dessine des boîtes autour des objets.</li>
+</ol>
+
+
+<h2>3. Les chiffres clés (tirés de <code>reports/RESULTATS.md</code> et <code>reports/INTERVALLES.md</code>)</h2>
+<table>
+<tr><th>Ce qu'on mesure</th><th>Valeur</th></tr>
+<tr><td>LOL-v2 Real</td><td>689 paires d'entraînement, 100 de test (600 × 400 px)</td></tr>
+<tr><td>Découpage</td><td>619 entraînement / 70 validation ; 253 scènes en entraînement, 43 en test</td></tr>
+<tr><td>Doublons évités</td><td>26 scènes présentes des deux côtés avec un tirage au hasard</td></tr>
+<tr><td>ExDark</td><td>sous-ensemble de 1 000 images, 12 classes, toutes dans COCO</td></tr>
+<tr><td>Modèle</td><td>U-Net de 13,6 M paramètres, depuis zéro ; T = 1 000 pas ; DDIM 50 pas</td></tr>
+<tr><td>Entraînement</td><td>patchs de 128 px, lots de 16, 30 000 pas (A, B, C) ou 20 000 (+ exposition), ≈ 2 h 30 par modèle</td></tr>
+<tr><td>Machine</td><td>PC portable, RTX 3070 Laptop 8 Go, Windows 11, Python 3.13, PyTorch 2.11 + CUDA 12.8</td></tr>
+</table>
+<table>
+<tr><th>Test LOL (100 images)</th><th class="n">PSNR ↑</th><th class="n">SSIM ↑</th><th class="n">LPIPS ↓</th><th class="n">mAP ExDark ↑</th></tr>
+<tr><td>Photo sombre (rien)</td><td class="n">9,72</td><td class="n">0,199</td><td class="n">0,519</td><td class="n">0,627</td></tr>
+<tr><td>Gamma 0,4</td><td class="n">18,75</td><td class="n">0,658</td><td class="n">0,319</td><td class="n">0,570</td></tr>
+<tr><td>CLAHE</td><td class="n">11,54</td><td class="n">0,423</td><td class="n">0,424</td><td class="n">0,628</td></tr>
+<tr><td>A (photo sombre seule)</td><td class="n">16,26</td><td class="n">0,768</td><td class="n">0,247</td><td class="n">0,382</td></tr>
+<tr><td>B (+ carte d'illumination)</td><td class="n">16,86</td><td class="n">0,534</td><td class="n">0,329</td><td class="n">0,391</td></tr>
+<tr><td>C (+ carte + contours)</td><td class="n">16,03</td><td class="n">0,781</td><td class="n">0,247</td><td class="n">0,432</td></tr>
+<tr class="r"><td>C + exposition (retenu)</td><td class="n">17,01</td><td class="n">0,784</td><td class="n">0,236</td><td class="n">0,408</td></tr>
+</table>
+<p><b>Significativité</b> (écart C + exposition − gamma, intervalle à 95 %, bootstrap sur 43 scènes) :
+PSNR −1,75 dB [−3,84 ; +0,30] → <b>pas significatif</b> ; SSIM +0,126 [+0,077 ; +0,172] et LPIPS −0,082
+[−0,130 ; −0,030] → <b>significatifs en notre faveur</b>.</p>
+
+<h2 class="saut">4. Tes slides et ton texte</h2>
+<div class='slide'><p class='t'>Slide 7 : Mieux que les méthodes classiques en SSIM et LPIPS</p><p>Soufiane (1 min 30). Sur les 100 images de test, mesurées une seule fois : nos modèles battent gamma et CLAHE en SSIM et en LPIPS. Gamma garde le meilleur PSNR, mais l'écart n'est pas significatif : nous l'avons vérifié par bootstrap sur les 43 scènes. La perte d'exposition apporte environ +1 dB. B sans exposition est bruité : son checkpoint avait été choisi sur le seul PSNR, une erreur de protocole que nous signalons.</p></div><div class='slide'><p class='t'>Slide 8 : Mais la restauration n'aide pas le détecteur</p><p>Soufiane (1 min). Deuxième question : nos images aident-elles un détecteur ? Non. Le détecteur trouve déjà bien les objets sur les photos sombres : 0,627. Nos modèles font baisser la mAP. Mais l'ablation reste lisible : A &lt; B &lt; C. Hamza explique pourquoi.</p></div>
+<div class="encadre ambre"><p><b>Phrase pour passer la parole :</b> « Hamza va vous expliquer pourquoi la détection baisse, puis conclure. »</p></div>
+<h2 class="saut">5. Ta partie expliquée en profondeur</h2>
+
+<h3>Les méthodes comparées</h3>
+<ul>
+<li><b>Photo sombre</b> : on ne fait rien (référence minimale).</li>
+<li><b>Gamma 0,4</b> : chaque pixel devient pixel<sup>0,4</sup> ; éclaircit fortement les zones sombres. Instantané.</li>
+<li><b>CLAHE</b> : égalisation d'histogramme adaptative et limitée, appliquée sur la luminosité (espace Lab), tuiles 8 × 8, limite 2,0. Augmente le contraste local.</li>
+<li><b>Nos modèles</b> A, B, C et leurs versions « + exposition ».</li>
+</ul>
+
+<h3>Les métriques de fidélité (LOL)</h3>
+<table>
+<tr><th>Métrique</th><th>Ce qu'elle mesure</th><th>Sens</th></tr>
+<tr><td>PSNR (dB)</td><td>écart pixel par pixel : 10·log<sub>10</sub>(1 / erreur quadratique moyenne). Très sensible à la luminosité moyenne.</td><td>↑ plus haut = mieux</td></tr>
+<tr><td>SSIM</td><td>ressemblance de structure (luminance, contraste, motifs locaux), fenêtre gaussienne σ = 1,5. Entre 0 et 1.</td><td>↑</td></tr>
+<tr><td>LPIPS</td><td>distance perçue par un réseau (AlexNet) entraîné à imiter le jugement humain.</td><td>↓ plus bas = mieux</td></tr>
+<tr><td>Saturation</td><td>part des pixels presque noirs ou presque blancs (détails perdus).</td><td>↓</td></tr>
+<tr><td>Temps</td><td>secondes par image sur la carte graphique.</td><td>↓</td></tr>
+</table>
+
+<h3>Les résultats LOL à savoir expliquer</h3>
+<ul>
+<li>Nos modèles battent nettement gamma et CLAHE en <b>SSIM</b> (0,784 contre 0,658) et en <b>LPIPS</b> (0,236 contre 0,319).</li>
+<li>Gamma garde le meilleur <b>PSNR</b> (18,75 contre 17,01) : il conserve bien la luminosité moyenne, que le PSNR récompense, mais il amplifie le grain et sature 16 % des pixels.</li>
+<li>La perte d'exposition apporte environ <b>+1 dB</b> de PSNR (C : 16,03 → C + exposition : 17,01).</li>
+<li>Moyenner <b>4 tirages</b> donne SSIM 0,815 et PSNR 17,54, mais coûte 26 s par image au lieu de 5,3 s.</li>
+<li>Le modèle a été <b>choisi sur la validation</b> avant toute mesure sur le test. Sur le test, A + exposition a un PSNR un peu plus haut (17,44) : nous ne changeons pas notre choix, ce serait utiliser le test pour décider.</li>
+</ul>
+
+<h3>Significatif ou pas : le bootstrap par scène</h3>
+<p>Avec 100 images, un écart peut venir du hasard. Pour savoir, on simule d'autres jeux de test possibles :</p>
+<ol>
+<li>On tire <b>43 scènes avec remise</b> parmi les 43 scènes du test (certaines plusieurs fois, d'autres jamais).</li>
+<li>On recalcule l'écart moyen entre notre modèle et gamma sur les images de ces scènes.</li>
+<li>On répète <b>2 000 fois</b>. Les 2,5 % et 97,5 % des résultats donnent l'<b>intervalle de confiance à 95 %</b>.</li>
+<li>Si l'intervalle <b>contient 0</b>, l'écart n'est pas significatif ; s'il ne le contient pas, il l'est.</li>
+</ol>
+<p><b>Pourquoi des scènes et pas des images :</b> les photos d'une même scène se ressemblent ; les compter comme
+indépendantes donnerait des intervalles trop étroits, donc une fausse certitude.</p>
+<p><b>Apparié :</b> on compare les deux méthodes <i>sur les mêmes images</i>, ce qui enlève la difficulté propre à chaque image.</p>
+
+<h3>La détection sur ExDark</h3>
+<ul>
+<li><b>Détecteur</b> : Faster R-CNN, colonne ResNet-50 FPN v2, entraîné sur COCO par torchvision, <b>gelé</b>. On ne le réentraîne pas : on mesure seulement si nos images l'aident.</li>
+<li>On garde les détections de score ≥ 0,05 et des 12 classes ExDark (traduites en noms COCO).</li>
+<li>Une détection est <b>correcte</b> si son <b>IoU</b> (recouvrement) avec une vraie boîte de la même classe est ≥ 0,5.</li>
+<li><b>AP</b> par classe : aire sous la courbe précision-rappel (méthode VOC, tous les points). <b>mAP</b> = moyenne des AP sur les classes. <b>Rappel</b> = part des vrais objets trouvés.</li>
+<li>Même 1 000 images pour toutes les méthodes.</li>
+</ul>
+<table>
+<tr><th>Image donnée au détecteur</th><th class="n">mAP@0,5</th><th class="n">Rappel</th></tr>
+<tr><td>Photo sombre</td><td class="n">0,627</td><td class="n">0,804</td></tr>
+<tr><td>Gamma 0,4</td><td class="n">0,570</td><td class="n">0,760</td></tr>
+<tr><td>CLAHE</td><td class="n">0,628</td><td class="n">0,809</td></tr>
+<tr><td>A / B / C</td><td class="n">0,382 / 0,391 / 0,432</td><td class="n">0,566 / 0,580 / 0,629</td></tr>
+<tr class="r"><td>C + exposition</td><td class="n">0,408</td><td class="n">0,604</td></tr>
+</table>
+<ul>
+<li>Le détecteur voit <b>déjà bien</b> dans le noir (0,627 sans traitement). Gamma le fait baisser, CLAHE est neutre.</li>
+<li>Nos modèles le font <b>baisser</b> nettement. Mais l'ordre <b>A &lt; B &lt; C</b> montre que la carte d'illumination et les contours aident aussi ici.</li>
+<li>La perte d'exposition, utile sur LOL, fait <b>redescendre</b> la mAP (0,432 → 0,408) : fidélité et utilité ne sont pas d'accord.</li>
+</ul>
+<div class="encadre ambre"><p><b>Limite à connaître :</b> sur ExDark, notre modèle travaille sur des images réduites à 768 px puis ré-agrandies,
+alors que gamma et CLAHE gardent la taille d'origine. Une partie de la baisse peut venir de là. C'est la première
+correction demandée par l'encadrante, reportée faute de temps de calcul.</p></div>
+
+<h2>6. Les technologies de ta partie</h2>
+<table><tr><th>Technologie</th><th>À quoi elle sert</th></tr><tr><td>PyTorch / torchvision</td><td>Faster R-CNN ResNet-50 FPN v2 préentraîné sur COCO (utilisé gelé, uniquement pour mesurer).</td></tr><tr><td>lpips</td><td>Métrique LPIPS-AlexNet.</td></tr><tr><td>pyiqa</td><td>NIQE, qualité sans référence.</td></tr><tr><td>NumPy</td><td>Bootstrap par scène (2 000 tirages), AP et mAP.</td></tr><tr><td>OpenCV</td><td>CLAHE et correction gamma.</td></tr><tr><td>Jupyter / Colab</td><td>Notebook qui recalcule tous les chiffres LOL.</td></tr></table>
+<h2>7. Où trouver ta partie</h2>
+<table><tr><th>Fichier ou section</th><th>Contenu</th></tr><tr><td><code>src/nightvision/evaluation/metrics.py</code></td><td>PSNR, SSIM, saturation, énergie haute fréquence.</td></tr><tr><td><code>src/nightvision/evaluation/perceptual.py</code></td><td>LPIPS et NIQE.</td></tr><tr><td><code>src/nightvision/evaluation/bootstrap.py</code></td><td>scene_bootstrap et paired_difference.</td></tr><tr><td><code>src/nightvision/evaluation/detection.py</code></td><td>Détecteur gelé, IoU, AP, mAP.</td></tr><tr><td><code>src/nightvision/evaluation/runner.py, cli/evaluate.py</code></td><td>Évaluation LOL et ExDark : python -m nightvision.cli.evaluate --checkpoint models/model_c_expo/best.pt --dataset lol</td></tr><tr><td><code>src/nightvision/enhancers/classical.py</code></td><td>Gamma et CLAHE.</td></tr><tr><td><code>reports/RESULTATS.md, reports/INTERVALLES.md</code></td><td>Tous les chiffres et intervalles de confiance.</td></tr><tr><td>Papier : sections V-C et VI</td><td>Tableaux validation, test, intervalles, ablation, ExDark.</td></tr><tr><td>Notebook : sections 4 à 8</td><td>Images avant/après, recalcul des métriques, bootstrap, inférence en direct.</td></tr></table>
+<p>Dépôt : https://github.com/PALIGWENDE/NightVision-Gen · Papier : <code>reports/latex/main.tex</code></p>
+<h2 class="saut">8. Questions probables du jury sur ta partie</h2>
+<div class='qa'><p class='q'>Qu'est-ce que le PSNR, simplement ?</p><p class='a'>Une note en décibels de la ressemblance pixel par pixel avec la vraie photo. Plus c'est haut, mieux c'est. Il punit très fort une luminosité moyenne différente, même si l'image est nette.</p></div><div class='qa'><p class='q'>Pourquoi utiliser trois métriques ?</p><p class='a'>Elles mesurent des choses différentes : PSNR les pixels, SSIM la structure, LPIPS la perception humaine. Une méthode peut gagner sur l'une et perdre sur l'autre, comme gamma.</p></div><div class='qa'><p class='q'>Que veut dire « significatif » ?</p><p class='a'>Que l'écart a très peu de chances d'être dû au hasard du choix des images de test. Concrètement, l'intervalle de confiance à 95 % de l'écart ne contient pas 0.</p></div><div class='qa'><p class='q'>Pourquoi rééchantillonner des scènes et pas des images ?</p><p class='a'>Parce que les 100 images viennent de seulement 43 scènes : deux photos d'une même scène ne sont pas des observations indépendantes. Les traiter comme indépendantes rendrait les intervalles trop étroits.</p></div><div class='qa'><p class='q'>Pourquoi le détecteur est-il gelé ?</p><p class='a'>Pour mesurer uniquement l'effet de la restauration. Si on réentraînait le détecteur, on ne saurait plus si un gain vient de l'image ou du détecteur. Et ExDark ne doit pas servir à l'entraînement.</p></div><div class='qa'><p class='q'>Qu'est-ce que la mAP@0,5 ?</p><p class='a'>Pour chaque classe, on trie les détections par confiance et on calcule l'aire sous la courbe précision-rappel ; une détection compte si elle recouvre une vraie boîte à au moins 50 % (IoU ≥ 0,5). La mAP est la moyenne sur les classes.</p></div><div class='qa'><p class='q'>Pourquoi le détecteur marche-t-il si bien sur les images sombres ?</p><p class='a'>COCO contient beaucoup de photos peu éclairées et les détecteurs modernes sont robustes à l'obscurité. Toute modification de l'image l'éloigne de ce qu'il connaît.</p></div><div class='qa'><p class='q'>Pourquoi gardez-vous C + exposition alors que A + exposition a un meilleur PSNR sur le test ?</p><p class='a'>Parce que le choix a été fait sur la validation, où C + exposition avait le meilleur LPIPS. Changer après avoir vu le test reviendrait à utiliser le test pour choisir, ce qui fausserait le résultat.</p></div><div class='qa'><p class='q'>Vos résultats sont-ils reproductibles ?</p><p class='a'>Oui : graines fixées, configurations YAML, et le notebook recalcule les chiffres à partir des images publiées dans la release v1.0. Nous avons relancé l'évaluation complète et retrouvé exactement les mêmes valeurs.</p></div><div class='qa'><p class='q'>Combien de temps prend une image ?</p><p class='a'>5,3 s sur la RTX 3070 avec 50 pas DDIM (26 s en moyennant 4 tirages), contre moins de 1 ms pour gamma. Le modèle n'est pas temps réel.</p></div>
+<h2>9. Questions que n'importe qui peut recevoir</h2>
+<div class='qa'><p class='q'>Résumez votre projet en une phrase.</p><p class='a'>Nous avons entraîné depuis zéro un modèle de diffusion guidé par une carte d'illumination pour éclaircir les photos de nuit : il restaure mieux la structure que gamma et CLAHE, mais il n'aide pas un détecteur d'objets, à cause du décalage entre nos données d'entraînement et les vraies scènes de nuit.</p></div><div class='qa'><p class='q'>Votre architecture est-elle originale ?</p><p class='a'>Pas l'idée générale : Diff-Retinex, PyDiff ou GSAD associent déjà diffusion et Retinex, et SR3 ou Palette conditionnent déjà une diffusion par une image. Notre apport tient aux détails et au protocole : un guide calculé sans apprentissage (donc sans fuite de données), des pertes de contours et d'exposition pondérées selon le niveau de bruit, un petit modèle entraîné depuis zéro sur un portable, et une double évaluation (fidélité et détection) avec contrôle des fuites et tests statistiques.</p></div><div class='qa'><p class='q'>Avez-vous fait de vraies manipulations ou juste lancé un modèle existant ?</p><p class='a'>Nous avons tout écrit et entraîné nous-mêmes : découpage par scène après avoir trouvé 26 doublons, perte d'exposition ajoutée après avoir mesuré une surexposition d'environ 20 %, ablation A/B/C, essais ratés conservés (exposition ×3, augmentations), bootstrap par scène, évaluation qui reprend après une coupure de courant, et 8 modèles entraînés.</p></div><div class='qa'><p class='q'>Pourquoi le PSNR de gamma est-il meilleur que le vôtre ?</p><p class='a'>Le PSNR compare pixel par pixel et punit surtout les erreurs de luminosité moyenne. Gamma conserve bien la luminosité moyenne mais amplifie le grain et sature 16 % des pixels. De toute façon l'écart de PSNR n'est pas significatif (l'intervalle contient 0), alors que nos gains en SSIM et LPIPS le sont.</p></div><div class='qa'><p class='q'>Si le modèle fait baisser la détection, à quoi sert-il ?</p><p class='a'>Il sert à un humain qui regarde l'image (structure et perception meilleures). Pour un détecteur, notre étude montre qu'il vaut mieux ne rien faire ou utiliser CLAHE : c'est un résultat négatif, mais mesuré proprement, et il est utile parce qu'il évite de croire qu'une belle image aide forcément la machine.</p></div><div class='qa'><p class='q'>Pourquoi ne pas avoir fait les expériences demandées par votre encadrante ?</p><p class='a'>Elles représentent environ 65 à 70 heures de calcul sur notre seul portable (un entraînement prend 2 h 30, une passe sur ExDark 2 h 15). Nous les avons listées dans le papier et la présentation comme travail reporté. Nous avons aussi repéré nous-mêmes un défaut à corriger en premier : sur ExDark, notre modèle travaille sur des images réduites à 768 px, alors que gamma et CLAHE gardent la taille d'origine.</p></div><div class='qa'><p class='q'>Comment peut-on vérifier vos résultats ?</p><p class='a'>Le dépôt GitHub est public. Le notebook notebooks/NightVisionGen.ipynb télécharge LOL-v2, les poids et les images générées (release v1.0), recalcule PSNR, SSIM, LPIPS et les intervalles de confiance, et relance le modèle en direct. Nous l'avons exécuté : il retrouve les chiffres du rapport.</p></div>
+<h2 class="saut">10. Lexique</h2>
+<h3>Mots de ta partie</h3>
+<table class="lex"><tr><th>Mot</th><th>Explication simple</th></tr><tr><td>Correction gamma</td><td>Transformation pixel^γ ; avec γ = 0,4 les zones sombres deviennent beaucoup plus claires.</td></tr><tr><td>CLAHE</td><td>Égalisation d'histogramme locale et limitée : augmente le contraste région par région.</td></tr><tr><td>Intervalle de confiance</td><td>Fourchette dans laquelle se trouve probablement la vraie valeur (ici avec 95 % de confiance).</td></tr><tr><td>Bootstrap</td><td>Méthode qui simule d'autres échantillons en retirant au hasard (avec remise) dans les données.</td></tr><tr><td>IoU</td><td>Intersection sur union : part de recouvrement entre deux boîtes (1 = identiques).</td></tr><tr><td>Précision / rappel</td><td>Précision : part des détections correctes. Rappel : part des vrais objets trouvés.</td></tr><tr><td>NIQE</td><td>Note de qualité d'image sans référence (plus bas = plus naturel).</td></tr><tr><td>Gelé</td><td>Modèle utilisé tel quel, sans modifier ses poids.</td></tr></table>
+<h3>Mots communs à tout le projet</h3>
+<table class="lex"><tr><th>Mot</th><th>Explication simple</th></tr><tr><td>Modèle de diffusion (DDPM)</td><td>Réseau qui apprend à enlever du bruit d'une image, étape par étape. Pour générer, il part d'un bruit pur et le nettoie progressivement.</td></tr><tr><td>Conditionnel</td><td>Le modèle reçoit une information en plus (ici la photo sombre) qui lui dit quelle image fabriquer.</td></tr><tr><td>Retinex</td><td>Théorie selon laquelle une image = couleur réelle des objets (réflectance) × lumière qui les éclaire (illumination).</td></tr><tr><td>Carte d'illumination</td><td>Image en niveaux de gris qui indique où la scène est éclairée (blanc) ou dans l'ombre (noir).</td></tr><tr><td>Depuis zéro</td><td>Les poids du réseau partent de valeurs aléatoires : aucun modèle déjà entraîné n'est réutilisé.</td></tr><tr><td>U-Net</td><td>Réseau en forme de U : il réduit l'image pour comprendre le contexte, puis la ré-agrandit en récupérant les détails.</td></tr><tr><td>Paramètres</td><td>Les nombres que le réseau ajuste pendant l'apprentissage (13,6 millions ici).</td></tr><tr><td>Ablation</td><td>Expérience où l'on ajoute ou retire un seul élément à la fois pour mesurer son effet.</td></tr><tr><td>Validation / test</td><td>Validation : images mises de côté pour faire les choix. Test : images mesurées une seule fois à la fin.</td></tr><tr><td>Fuite de données</td><td>Quand une information du test se retrouve dans l'entraînement ; les résultats deviennent trop optimistes.</td></tr><tr><td>PSNR, SSIM, LPIPS</td><td>Mesures de ressemblance avec la vraie photo : pixel par pixel (PSNR), structure (SSIM), perception humaine (LPIPS, plus bas = mieux).</td></tr><tr><td>mAP</td><td>Mean Average Precision : note de 0 à 1 d'un détecteur d'objets, qui combine « trouve-t-il les objets » et « se trompe-t-il ».</td></tr><tr><td>Faster R-CNN</td><td>Détecteur d'objets classique ; ici entraîné sur COCO par d'autres et utilisé tel quel (gelé).</td></tr><tr><td>Décalage de domaine</td><td>Les images vues en entraînement (intérieurs LOL) diffèrent de celles du test réel (rues ExDark).</td></tr></table>
+</body></html>

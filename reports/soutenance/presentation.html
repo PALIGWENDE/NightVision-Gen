@@ -82,8 +82,8 @@ aside { display: none; }
   <div>
     <img src="img/methodes.png" alt="Photo sombre, gamma, CLAHE, notre modèle et la vraie photo" style="width:1664px;height:270px;object-fit:cover;border-radius:8px">
   </div>
-  <p class="noms">Mouaad AMALIK · Steven Hassane KABRE · Soufiane SADDOUN · Hamza ATMANI</p>
-  <aside>Mouaad (30 s). Bonjour, voici NightVision Gen, la fiche 10 : éclaircir des photos de nuit avec un modèle de diffusion que nous avons entraîné nous-mêmes, depuis zéro, guidé par une carte d'illumination. Plan : problématique, modèle, résultats.</aside>
+  <p class="noms">Mouad AMALIK · Steven Hassane KABRE · Soufiane SADDOUN · Hamza ATMANI</p>
+  <aside>Mouad (30 s). Bonjour, voici NightVision Gen, la fiche 10 : éclaircir des photos de nuit avec un modèle de diffusion que nous avons entraîné nous-mêmes, depuis zéro, guidé par une carte d'illumination. Plan : problématique, modèle, résultats.</aside>
 </section>
 
 <!-- 2 · Problématique -->
@@ -100,8 +100,8 @@ aside { display: none; }
     <div class="carte accent"><p class="etiquette">Q2 · Utilité (ExDark)</p><p class="note">Aide-t-elle un détecteur d'objets gelé (Faster R-CNN COCO) ? mAP, rappel.</p></div>
   </div>
   <p class="note" style="margin-top:32px">Contrainte imposée : un DDPM conditionnel entraîné <b>depuis zéro</b> ; Retinex est un <b>guide</b>, pas le générateur.</p>
-  <div class="pied"><span>Mouaad AMALIK · Problématique et données</span><span>2 / 10</span></div>
-  <aside>Mouaad (1 min). Trois difficultés : sombre, bruitée, couleurs faussées. Applications : vidéosurveillance, conduite, téléphones. Deux questions différentes : la fidélité, mesurée sur LOL-v2 où l'on a la vraie photo ; l'utilité pour un détecteur, mesurée sur ExDark. Ces deux questions n'auront pas la même réponse : c'est le fil rouge.</aside>
+  <div class="pied"><span>Mouad AMALIK · Problématique et données</span><span>2 / 10</span></div>
+  <aside>Mouad (1 min). Trois difficultés : sombre, bruitée, couleurs faussées. Applications : vidéosurveillance, conduite, téléphones. Deux questions différentes : la fidélité, mesurée sur LOL-v2 où l'on a la vraie photo ; l'utilité pour un détecteur, mesurée sur ExDark. Ces deux questions n'auront pas la même réponse : c'est le fil rouge.</aside>
 </section>
 
 <!-- 3 · Données -->
@@ -119,8 +119,8 @@ aside { display: none; }
       <div class="carte accent"><p class="etiquette">Piège trouvé : 26 doublons</p><p class="note">Une scène est photographiée jusqu'à 12 fois. Découpage par scènes (corrélation &gt; 0,95) : 619 train / 70 validation, 0 doublon avec le test.</p></div>
     </div>
   </div>
-  <div class="pied"><span>Mouaad AMALIK · Problématique et données</span><span>3 / 10</span></div>
-  <aside>Mouaad (1 min 15). LOL-v2 donne des paires alignées. ExDark donne de vraies scènes de nuit avec des objets annotés, uniquement pour l'évaluation. Manipulation importante : un tirage au hasard mettait 26 scènes quasi identiques des deux côtés. Nous regroupons les images en scènes et tirons des scènes entières. Validation prise dans le train, test utilisé une seule fois à la fin. Je passe la parole à Steven.</aside>
+  <div class="pied"><span>Mouad AMALIK · Problématique et données</span><span>3 / 10</span></div>
+  <aside>Mouad (1 min 15). LOL-v2 donne des paires alignées. ExDark donne de vraies scènes de nuit avec des objets annotés, uniquement pour l'évaluation. Manipulation importante : un tirage au hasard mettait 26 scènes quasi identiques des deux côtés. Nous regroupons les images en scènes et tirons des scènes entières. Validation prise dans le train, test utilisé une seule fois à la fin. Je passe la parole à Steven.</aside>
 </section>
 
 <!-- 4 · Modèle -->

@@ -28,7 +28,7 @@
 
 \title{NightVision Gen: Retinex-Guided Conditional Diffusion for Low-Light Image Enhancement, Trained from Scratch and Evaluated on Downstream Detection}
 
-\author{\IEEEauthorblockN{Mouaad Amalik, Steven Hassane Kabre, Soufiane Saddoun, Hamza Atmani}
+\author{\IEEEauthorblockN{Mouad Amalik, Steven Hassane Kabre, Soufiane Saddoun, Hamza Atmani}
 \IEEEauthorblockA{Deployment of Intelligent Systems --- Project Sheet~10\\
 Code and notebook: \url{https://github.com/PALIGWENDE/NightVision-Gen}}}
 
@@ -277,7 +277,7 @@ validation set drawn from the training set.
 
 \textbf{Scene-level split.} LOL-v2 photographs a scene up to 12 times with nearby exposures. A
 random 10\,\% image-level split put 26 such near-duplicate scenes on both sides of the
-train/validation boundary. We therefore describe each image by a normalized $32\times32$ grayscale
+train/validation boundary. We therefore describe each image by a normalized $48\times32$ grayscale
 thumbnail, link images whose correlation exceeds 0.95 into scenes (union-find), and draw whole
 scenes: 253 training scenes and 43 test scenes, 619 training and 70 validation pairs
 (Table~\ref{tab:leak}). The check is re-run automatically before each training run.
