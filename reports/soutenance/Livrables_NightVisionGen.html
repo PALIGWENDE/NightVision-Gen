@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Livrables NightVision Gen</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 18mm 17mm 20mm; }
+* { box-sizing: border-box; }
+body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; color: #1A2033; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+h1, h2, h3 { font-family: 'Space Grotesk', 'Segoe UI', Arial, sans-serif; color: #14192B; }
+h1 { font-size: 26pt; margin: 0 0 6pt; line-height: 1.1; }
+h2 { font-size: 15pt; margin: 22pt 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid #E3A33B; break-after: avoid; }
+h3 { font-size: 12pt; margin: 14pt 0 5pt; color: #1F3A5F; break-after: avoid; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+li { margin-bottom: 3pt; }
+.couv { background: #14192B; color: #F2EFE8; padding: 26pt 26pt 22pt; border-radius: 8pt; margin-bottom: 14pt; }
+.couv h1 { color: #F2EFE8; }
+.couv .sur { color: #E3A33B; font-size: 9pt; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; margin-bottom: 8pt; }
+.couv p { color: #D8D3C8; }
+.encadre { border: 1.5px solid #E2DED5; border-left: 5px solid #1F3A5F; border-radius: 5pt; padding: 8pt 11pt; margin: 8pt 0 10pt; background: #FAFAF7; break-inside: avoid; }
+.encadre.ambre { border-left-color: #E3A33B; background: #FDF7EA; }
+.encadre p:last-child, .encadre ul:last-child { margin-bottom: 0; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+th, td { border-bottom: 1px solid #E2DED5; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+th { background: #1F3A5F; color: #F7F6F2; font-weight: 600; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.r td { background: #FBEFD3; font-weight: 600; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #EEF2F7; padding: 0 3pt; border-radius: 3pt; }
+.formule { font-family: Cambria, 'Times New Roman', serif; font-size: 11.5pt; text-align: center; margin: 6pt 0 8pt; }
+.qa { break-inside: avoid; margin-bottom: 9pt; }
+.qa .q { font-weight: 700; color: #14192B; margin-bottom: 2pt; }
+.qa .a { margin: 0 0 0 10pt; padding-left: 8pt; border-left: 2px solid #E3A33B; }
+.slide { break-inside: avoid; border: 1px solid #E2DED5; border-radius: 5pt; padding: 8pt 11pt; margin-bottom: 8pt; }
+.slide .t { font-weight: 700; color: #1F3A5F; }
+.lex td:first-child { width: 28%; font-weight: 600; }
+img.fig { width: 100%; border-radius: 4pt; margin: 4pt 0 2pt; }
+.leg { font-size: 8.5pt; color: #4A5568; margin-bottom: 9pt; }
+.saut { break-before: page; }
+.svgbox { border: 1px solid #E2DED5; border-radius: 5pt; padding: 6pt; margin: 6pt 0 4pt; }
+
+td a { color: #1F3A5F; word-break: break-all; }
+</style></head><body>
+<div class="couv"><p class="sur">Déploiement des systèmes intelligents · Fiche 10</p><h1>NightVision Gen<br>Livrables du projet</h1>
+<p style="font-size:12pt;color:#F2EFE8">Éclaircir des photos de nuit avec un modèle de diffusion entraîné depuis zéro et guidé par une carte d'illumination (Retinex)</p>
+<p>Groupe : Mouad AMALIK · Steven Hassane KABRE · Soufiane SADDOUN · Hamza ATMANI</p></div>
+
+<h2>1. Les liens à remettre</h2>
+<table>
+<tr><th>Livrable</th><th>Lien</th></tr>
+<tr><td>Dépôt GitHub (public)</td><td><a href="https://github.com/PALIGWENDE/NightVision-Gen">https://github.com/PALIGWENDE/NightVision-Gen</a></td></tr>
+<tr><td>Notebook (Colab)</td><td><a href="https://colab.research.google.com/github/PALIGWENDE/NightVision-Gen/blob/main/notebooks/NightVisionGen.ipynb">colab.research.google.com/github/PALIGWENDE/NightVision-Gen/blob/main/notebooks/NightVisionGen.ipynb</a></td></tr>
+<tr><td>Release v1.0 (modèles + images générées)</td><td><a href="https://github.com/PALIGWENDE/NightVision-Gen/releases/tag/v1.0">https://github.com/PALIGWENDE/NightVision-Gen/releases/tag/v1.0</a></td></tr>
+<tr><td>Article IEEE (Overleaf)</td><td>lien de partage Overleaf, à coller ici après réimport du zip</td></tr>
+</table>
+
+<h2>2. État de chaque livrable demandé</h2>
+<table>
+<tr><th style="width:24%">Demandé par le professeur</th><th style="width:11%">État</th><th>Où il se trouve</th></tr>
+<tr><td>Dépôt Git</td><td><b style='color:#1E7B45'>Fait</b></td><td>https://github.com/PALIGWENDE/NightVision-Gen : code, tests (couverture 96 %), configurations, intégration continue, Dockerfile</td></tr>
+<tr><td>Dataset avant / après</td><td><b style='color:#1E7B45'>Fait</b></td><td><b>Avant</b> : LOL-v2 Real d'origine, téléchargé par le notebook. <b>Après</b> : images générées par les 9 méthodes sur les 100 images de test (<code>lol_test_outputs.zip</code>, release v1.0), affichées côte à côte dans le notebook (section 4)</td></tr>
+<tr><td>Notebook .ipynb exécutable</td><td><b style='color:#1E7B45'>Fait</b></td><td><code>notebooks/NightVisionGen.ipynb</code> : sur Colab ou en local ; exécuté sans erreur, il retrouve les chiffres du rapport</td></tr>
+<tr><td>Article IEEE en anglais</td><td><b style='color:#1E7B45'>Fait</b><br><b style='color:#B4540A'>À faire</b> : compiler</td><td><code>reports/latex/main.tex</code> (IEEEtran, conférence) et zip <code>reports/NightVisionGen_rapport_overleaf.zip</code> ; à réimporter et compiler sur Overleaf</td></tr>
+<tr><td>Présentation (10 slides, 10 à 12 min)</td><td><b style='color:#1E7B45'>Fait</b></td><td><code>reports/soutenance/NightVisionGen_presentation.pdf</code> et <code>presentation.html</code></td></tr>
+<tr><td>Texte des orateurs</td><td><b style='color:#1E7B45'>Fait</b></td><td><code>reports/soutenance/NOTES_ORATEURS.md</code></td></tr>
+<tr><td>Guide de chaque membre</td><td><b style='color:#1E7B45'>Fait</b></td><td><code>reports/soutenance/membres/Guide_&lt;nom&gt;.pdf</code> (4 PDF)</td></tr>
+<tr><td>Guide général « expliqué simplement »</td><td><b style='color:#1E7B45'>Fait</b></td><td><code>reports/Guide_NightVisionGen_explique_simplement.pdf</code></td></tr>
+</table>
+
+<h3>L'article suit la structure demandée</h3>
+<table>
+<tr><th>Section demandée</th><th>Section du papier</th></tr>
+<tr><td>Introduction</td><td>I. Introduction (problème, deux questions, contributions)</td></tr>
+<tr><td>Travaux connexes développés (état de l'art)</td><td>II. Related Work : méthodes classiques, apprentissage profond, diffusion (SR3, Palette, Diff-Retinex…), détection dans le noir, positionnement</td></tr>
+<tr><td>Solution proposée</td><td>III. Proposed Solution : guide d'illumination, objectif de diffusion, inférence</td></tr>
+<tr><td>Architecture avec schéma (entrées, données, pipeline)</td><td>IV. Architecture : figure 1 (de l'image sombre jusqu'au détecteur) et tableau du réseau</td></tr>
+<tr><td>Expérimentation : données, captures, environnement, réglages</td><td>V. Experimental Setup : préparation des données (figure 2, contrôle des fuites), machine RTX 3070, paramètres</td></tr>
+<tr><td>Résultats</td><td>VI. Results : validation, test, intervalles de confiance, ablation, ExDark</td></tr>
+<tr><td>Discussion</td><td>VII. Discussion : décalage de domaine, ablation, utilité, limites, remarques de l'encadrante</td></tr>
+<tr><td>Conclusion</td><td>VIII. Conclusion et Reproducibility</td></tr>
+</table>
+
+<h2 class="saut">3. Qui présente quoi</h2>
+<table>
+<tr><th>Membre</th><th>Partie</th><th>Slides</th><th>Temps</th></tr>
+<tr><td>Mouad AMALIK</td><td>Problématique et données</td><td>1 Titre · 2 Problématique · 3 Données et protocole</td><td>≈ 2 min 45</td></tr>
+<tr><td>Steven Hassane KABRE</td><td>Modèle et architecture</td><td>4 Modèle · 5 Architecture · 6 Expérimentation</td><td>≈ 3 min</td></tr>
+<tr><td>Soufiane SADDOUN</td><td>Résultats</td><td>7 Résultats LOL · 8 Résultats ExDark</td><td>≈ 2 min 30</td></tr>
+<tr><td>Hamza ATMANI</td><td>Discussion et conclusion</td><td>9 Discussion · 10 Conclusion et questions</td><td>≈ 2 min 30</td></tr>
+<tr class="r"><td colspan="3">Total</td><td>≈ 11 min</td></tr>
+</table>
+
+<h2>4. Les chiffres clés</h2>
+<table>
+<tr><th>Donnée</th><th>Valeur</th></tr>
+<tr><td>Données</td><td>LOL-v2 Real : 689 paires d'entraînement (619 + 70 validation, découpées par scène), 100 de test ; ExDark : 1 000 images, 12 classes, évaluation seulement</td></tr>
+<tr><td>Fuites évitées</td><td>26 scènes dupliquées avec un tirage au hasard ; 0 après découpage par scène (similarité max train/test 0,696)</td></tr>
+<tr><td>Modèle</td><td>DDPM conditionnel, U-Net 13,6 M paramètres, depuis zéro, DDIM 50 pas</td></tr>
+<tr><td>Entraînement</td><td>RTX 3070 Laptop 8 Go, ≈ 2 h 30 par modèle, 8 modèles entraînés</td></tr>
+</table>
+<table>
+<tr><th>Méthode</th><th class="n">PSNR ↑</th><th class="n">SSIM ↑</th><th class="n">LPIPS ↓</th><th class="n">mAP ExDark ↑</th></tr>
+<tr><td>Photo sombre</td><td class="n">9,72</td><td class="n">0,199</td><td class="n">0,519</td><td class="n">0,627</td></tr>
+<tr><td>Gamma 0,4</td><td class="n">18,75</td><td class="n">0,658</td><td class="n">0,319</td><td class="n">0,570</td></tr>
+<tr><td>CLAHE</td><td class="n">11,54</td><td class="n">0,423</td><td class="n">0,424</td><td class="n">0,628</td></tr>
+<tr><td>A (photo sombre seule)</td><td class="n">16,26</td><td class="n">0,768</td><td class="n">0,247</td><td class="n">0,382</td></tr>
+<tr><td>B (+ carte d'illumination)</td><td class="n">16,86</td><td class="n">0,534</td><td class="n">0,329</td><td class="n">0,391</td></tr>
+<tr><td>C (+ carte + contours)</td><td class="n">16,03</td><td class="n">0,781</td><td class="n">0,247</td><td class="n">0,432</td></tr>
+<tr class="r"><td>C + exposition (retenu)</td><td class="n">17,01</td><td class="n">0,784</td><td class="n">0,236</td><td class="n">0,408</td></tr>
+</table>
+<p>Écart avec gamma (intervalle à 95 %, bootstrap sur 43 scènes) : PSNR −1,75 [−3,84 ; +0,30], pas significatif ;
+SSIM +0,126 [+0,077 ; +0,172] et LPIPS −0,082 [−0,130 ; −0,030], significatifs en notre faveur.</p>
+<div class="encadre ambre"><p><b>Conclusion :</b> le modèle restaure la structure des images significativement mieux que gamma et CLAHE,
+mais il fait baisser la détection (mAP 0,627 → 0,408) à cause du décalage de domaine entre LOL et ExDark.
+Une meilleure image pour l'œil n'est pas une image plus utile pour la machine.</p></div>
+
+<h2>5. Remarques de l'encadrante</h2>
+<table>
+<tr><th style="width:45%">Remarque</th><th>Statut</th></tr>
+<tr><td>Ne pas choisir sur le test</td><td>Couvert : tous les choix sont faits sur la validation tirée de l'entraînement</td></tr>
+<tr><td>Scores par scène, intervalles appariés, temps</td><td>Couvert : bootstrap par scène et temps par image dans le papier</td></tr>
+<tr><td>Ne pas attribuer à Retinex un gain non isolé</td><td>Couvert : l'ablation montre que B n'est pas meilleur que A sur LOL</td></tr>
+<tr><td>Checkpoint choisi sur le PSNR seul (modèle B bruité)</td><td>Reconnu dans le papier comme limite</td></tr>
+<tr><td>Même résolution pour toutes les entrées du détecteur</td><td>Limite identifiée et écrite (DDPM réduit à 768 px) ; correction reportée</td></tr>
+<tr><td>Restauration résiduelle α, U-Net supervisé, modèle existant, patchs 192 à 384, calibration des poids</td><td>Reporté faute de calcul : environ 65 à 70 h de GPU sur un seul portable ; listé dans le papier (section VII) et la slide 9</td></tr>
+</table>
+
+<h2>6. À faire avant la soutenance</h2>
+<ol>
+<li>Réimporter <code>reports/NightVisionGen_rapport_overleaf.zip</code> sur Overleaf, choisir <code>main.tex</code>, compiler et vérifier le rendu.</li>
+<li>Mettre dans le dossier Drive : le lien GitHub, le lien Overleaf (nouveau partage) et le lien Colab du notebook.</li>
+<li>Chaque membre lit son guide (<code>reports/soutenance/membres/</code>) et ses notes.</li>
+<li>Répéter une fois en chronométrant (objectif 10 à 12 min ; Steven doit resserrer un peu).</li>
+<li>Le jour J : ouvrir le PDF de la présentation, et garder le notebook ouvert sur Colab en cas de démonstration.</li>
+</ol>
+
+<h2>7. Où trouver chaque fichier</h2>
+<table>
+<tr><th>Chemin dans le dépôt</th><th>Contenu</th></tr>
+<tr><td><code>src/nightvision/</code></td><td>Code : données, modèles, pertes, entraînement, évaluation</td></tr>
+<tr><td><code>configs/</code></td><td>Une configuration YAML par modèle</td></tr>
+<tr><td><code>tests/</code>, <code>scripts/check_rules.py</code></td><td>Tests et vérification des règles du cours</td></tr>
+<tr><td><code>notebooks/NightVisionGen.ipynb</code></td><td>Notebook de reproduction</td></tr>
+<tr><td><code>reports/RESULTATS.md</code>, <code>reports/INTERVALLES.md</code></td><td>Tous les résultats chiffrés</td></tr>
+<tr><td><code>reports/latex/</code></td><td>Article IEEE (<code>main.tex</code>), rapport français, figures</td></tr>
+<tr><td><code>reports/soutenance/</code></td><td>Présentation, notes, guides des membres, ce document</td></tr>
+</table>
+</body></html>
