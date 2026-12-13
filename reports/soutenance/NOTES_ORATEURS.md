@@ -34,7 +34,7 @@ Soufiane (1 min). Deuxième question : nos images aident-elles un détecteur ? N
 
 ## 9. Pourquoi l'œil et la machine ne sont pas d'accord
 
-Hamza (1 min 30). La cause principale est le décalage de domaine : appris sur des intérieurs, appliqué à des rues. Le modèle fait dériver les couleurs, invente des textures dans les grandes zones noires, et efface les petits objets. Limites : le temps de calcul, le peu de données, la réduction à 768 pixels. Pistes : doser la correction, donner une vue globale de l'image, entraîner sur de vraies scènes de nuit.
+Hamza (1 min 30). La cause principale est le décalage de domaine : appris sur des intérieurs, appliqué à des rues. Le modèle fait dériver les couleurs, invente des textures dans les grandes zones noires, et efface les petits objets. Limites : le temps de calcul, le peu de données, la réduction à 768 pixels. Pistes : doser la correction, donner une vue globale de l'image, entraîner sur de vraies scènes de nuit. Notre encadrante nous a demandé des expériences supplémentaires : restauration résiduelle, nouvelles comparaisons, patchs plus grands. Nous n'avons pas pu les faire dans le temps imparti : elles représentent environ 65 à 70 heures de calcul sur notre seul portable. Nous avons aussi repéré un défaut à corriger en premier : sur ExDark, notre modèle travaille sur des images réduites à 768 pixels, alors que gamma et CLAHE gardent la taille d'origine. Une partie de l'écart de mAP peut venir de là.
 
 ## 10. Une meilleure image pour l'œil n'est pas une image plus utile pour la machine.
 

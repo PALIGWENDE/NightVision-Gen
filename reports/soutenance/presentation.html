@@ -308,8 +308,12 @@ aside { display: none; }
     <div class="carte accent"><p class="etiquette">Limites</p><ul style="font-size:23px;color:var(--doux)"><li>5,3 s par image contre &lt; 1 ms pour gamma</li><li>619 paires seulement, sur-apprentissage vers 20 000 pas</li><li>Images ExDark réduites à 768 px pour le DDPM</li></ul></div>
     <div class="carte accent"><p class="etiquette">Pistes</p><ul style="font-size:23px;color:var(--doux)"><li>Restauration résiduelle dosée (entrée + α · correction)</li><li>Vignette globale contre la dérive de couleur</li><li>Entraîner sur de vraies scènes de nuit, avec le détecteur</li></ul></div>
   </div>
+  <div class="carte" style="margin-top:32px;flex:0 0 auto;border-left:8px solid var(--bleu)">
+    <p class="etiquette">Remarques de l'encadrante : reportées faute de calcul</p>
+    <p class="note">Restauration résiduelle α, U-Net supervisé et modèle existant, patchs 192 à 384 px, calibration des poids : environ 65 à 70 h de GPU sur un seul portable (RTX 3070). Défaut repéré à corriger en premier : sur ExDark, le DDPM travaille en 768 px alors que gamma et CLAHE gardent la taille d'origine.</p>
+  </div>
   <div class="pied"><span>Hamza ATMANI · Discussion et conclusion</span><span>9 / 10</span></div>
-  <aside>Hamza (1 min 30). La cause principale est le décalage de domaine : appris sur des intérieurs, appliqué à des rues. Le modèle fait dériver les couleurs, invente des textures dans les grandes zones noires, et efface les petits objets. Limites : le temps de calcul, le peu de données, la réduction à 768 pixels. Pistes : doser la correction, donner une vue globale de l'image, entraîner sur de vraies scènes de nuit.</aside>
+  <aside>Hamza (1 min 30). La cause principale est le décalage de domaine : appris sur des intérieurs, appliqué à des rues. Le modèle fait dériver les couleurs, invente des textures dans les grandes zones noires, et efface les petits objets. Limites : le temps de calcul, le peu de données, la réduction à 768 pixels. Pistes : doser la correction, donner une vue globale de l'image, entraîner sur de vraies scènes de nuit. Notre encadrante nous a demandé des expériences supplémentaires : restauration résiduelle, nouvelles comparaisons, patchs plus grands. Nous n'avons pas pu les faire dans le temps imparti : elles représentent environ 65 à 70 heures de calcul sur notre seul portable. Nous avons aussi repéré un défaut à corriger en premier : sur ExDark, notre modèle travaille sur des images réduites à 768 pixels, alors que gamma et CLAHE gardent la taille d'origine. Une partie de l'écart de mAP peut venir de là.</aside>
 </section>
 
 <!-- 10 · Conclusion -->

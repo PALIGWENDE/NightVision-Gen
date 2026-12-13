@@ -601,6 +601,29 @@ believe causes the color cast; a single training seed per variant was used; chec
 PSNR alone produced the unstable \mB; confidence intervals are computed for LOL only; averaging four
 samples was not evaluated on ExDark (about 10 additional hours).
 
+\subsection{Supervisor's review and deferred experiments}
+After reading a first version of this work, our supervisor asked for corrections and further
+experiments. Some are already covered: every choice was made on a validation set drawn from the LOL
+training set, paired scene-level intervals and per-image times are reported (Tables~\ref{tab:test}
+and~\ref{tab:ci}), and we do not attribute to Retinex a gain that the ablation does not isolate
+(\mB{} is not better than \mA{}). The others could not be carried out within the project's compute
+and time budget. All experiments ran on a single laptop GPU (RTX 3070, 8\,GB): one training takes
+about 2.5\,h at $128\times128$ and one diffusion pass over the ExDark subset about 2.2\,h, and we
+estimate the requested programme at 65--70\,GPU-hours. We therefore defer:
+(i)~a residual restoration $\hat{x}=\mathrm{clip}(y+\alpha(\hat{x}_{\mathrm{DDPM}}-y))$ with
+$\alpha\in\{0.25,0.5,0.75,1\}$ calibrated on validation;
+(ii)~a supervised U-Net and an existing pretrained low-light model as additional baselines;
+(iii)~patch sizes of 192, 256 and 384 pixels with tiled evaluation at native resolution;
+(iv)~a finer calibration of the edge and exposure weights and of DDIM 25 vs.\ 50 steps;
+(v)~a feature-preservation loss from an encoder independent of the detector.
+We also identified a protocol limitation that these experiments would fix first: on ExDark, the
+diffusion model processes images resized to 768\,px and upsampled back, whereas the classical
+baselines are applied at native resolution, so the detector does not receive strictly comparable
+inputs. Part of the mAP gap may come from this resizing; a fair comparison would apply the same
+resizing to every method, or tile the diffusion model at native resolution. Any of these new settings
+should be selected on a validation subset of ExDark disjoint from the 1{,}000 images already
+examined, and confirmed once on a further held-out subset.
+
 %=====================================================================
 \section{Conclusion}
 A 13.6\,M-parameter conditional DDPM trained from scratch on 619 pairs restores the structure of
