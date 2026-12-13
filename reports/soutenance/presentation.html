@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>NightVision Gen — Soutenance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --nuit: #14192B; --clair: #F7F6F2; --encre: #1A2033; --doux: #4A5568;
+  --ambre: #E3A33B; --ambre-fonce: #8A5A00; --bleu: #1F3A5F; --carte: #FFFFFF; --trait: #E2DED5;
+}
+@page { size: 1920px 1080px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0b0e18; }
+body { font-family: 'Inter', Arial, sans-serif; color: var(--encre); }
+
+section {
+  width: 1920px; height: 1080px; position: relative; overflow: hidden;
+  padding: 96px 128px 140px; background: var(--clair); color: var(--encre);
+  display: flex; flex-direction: column;
+}
+section.sombre { background: var(--nuit); color: #F2EFE8; }
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; }
+h2 { font-size: 60px; font-weight: 600; line-height: 1.1; margin: 0 0 40px; }
+h3 { font-size: 36px; font-weight: 600; margin: 0 0 12px; color: var(--bleu); }
+p { font-size: 28px; line-height: 1.4; margin: 0; }
+.eyebrow { font-size: 22px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--ambre-fonce); margin: 0 0 14px; }
+section.sombre .eyebrow { color: var(--ambre); }
+.note { font-size: 23px; line-height: 1.4; color: var(--doux); }
+.etiquette { font-size: 26px; line-height: 1.3; font-weight: 600; }
+.ligne { display: flex; gap: 32px; }
+.col { display: flex; flex-direction: column; flex: 1; }
+.carte { background: var(--carte); border: 2px solid var(--trait); border-radius: 12px; padding: 28px 32px; display: flex; flex-direction: column; flex: 1; }
+.carte .note { margin-top: 10px; }
+.carte.accent { border-color: var(--ambre); border-width: 3px; }
+.chiffre { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: var(--bleu); margin: 0 0 8px; }
+.chiffre.ambre { color: var(--ambre-fonce); }
+.pied { position: absolute; left: 128px; right: 128px; bottom: 52px; display: flex; justify-content: space-between; font-size: 22px; color: var(--doux); }
+section.sombre .pied { color: #A9B1C3; }
+table { border-collapse: collapse; width: 100%; font-size: 26px; }
+th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--trait); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.entete { background: var(--bleu); color: #F7F6F2; }
+tr.retenu { background: #FBEFD3; font-weight: 600; }
+img { display: block; }
+.legende { font-size: 20px; color: var(--doux); margin-top: 8px; }
+
+.couverture { justify-content: space-between; }
+.couverture h1 { font-size: 128px; font-weight: 700; line-height: 1; margin: 0 0 20px; color: #F2EFE8; }
+.couverture .sous { font-size: 38px; line-height: 1.3; color: #D8D3C8; }
+.couverture .noms { font-size: 28px; color: #F2EFE8; }
+.message { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 52px; font-weight: 600; line-height: 1.2; }
+section.sombre ul { color: #F2EFE8; }
+ul { font-size: 27px; line-height: 1.4; margin: 12px 0 0; padding-left: 34px; }
+li { margin-bottom: 10px; }
+aside { display: none; }
+
+/* Affichage écran : une slide à la fois, mise à l'échelle */
+@media screen {
+  body { overflow: hidden; height: 100vh; }
+  section { position: absolute; left: 50%; top: 50%; transform-origin: center; display: none; }
+  section.active { display: flex; }
+  #aide { position: fixed; bottom: 8px; right: 12px; color: #8b93a7; font: 13px Arial, sans-serif; }
+}
+@media print {
+  html, body { background: none; }
+  section { page-break-after: always; break-after: page; transform: none !important; display: flex !important; position: relative !important; left: auto; top: auto; }
+  #aide { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- 1 · Titre -->
+<section class="sombre couverture">
+  <div>
+    <p class="eyebrow">Déploiement des systèmes intelligents · Fiche 10</p>
+    <h1>NightVision Gen</h1>
+    <p class="sous">Éclaircir des photos de nuit avec un modèle de diffusion<br>entraîné depuis zéro et guidé par une carte d'illumination (Retinex)</p>
+  </div>
+  <div>
+    <img src="img/methodes.png" alt="Photo sombre, gamma, CLAHE, notre modèle et la vraie photo" style="width:1664px;height:270px;object-fit:cover;border-radius:8px">
+  </div>
+  <p class="noms">Mouaad AMALIK · Steven Hassane KABRE · Soufiane SADDOUN · Hamza ATMANI</p>
+  <aside>Mouaad (30 s). Bonjour, voici NightVision Gen, la fiche 10 : éclaircir des photos de nuit avec un modèle de diffusion que nous avons entraîné nous-mêmes, depuis zéro, guidé par une carte d'illumination. Plan : problématique, modèle, résultats.</aside>
+</section>
+
+<!-- 2 · Problématique -->
+<section>
+  <p class="eyebrow">Problématique</p>
+  <h2>Rendre visible ce qui est dans le noir,<br>sans abîmer les objets utiles</h2>
+  <div class="ligne">
+    <div class="carte"><h3>Sombre</h3><p class="note">On ne distingue presque rien.</p></div>
+    <div class="carte"><h3>Bruitée</h3><p class="note">Le capteur ajoute du grain faute de lumière.</p></div>
+    <div class="carte"><h3>Couleurs fausses</h3><p class="note">Sous un lampadaire orange, tout paraît orange.</p></div>
+  </div>
+  <div class="ligne" style="margin-top:36px">
+    <div class="carte accent"><p class="etiquette">Q1 · Fidélité (LOL-v2)</p><p class="note">L'image restaurée ressemble-t-elle à la vraie photo ? PSNR, SSIM, LPIPS.</p></div>
+    <div class="carte accent"><p class="etiquette">Q2 · Utilité (ExDark)</p><p class="note">Aide-t-elle un détecteur d'objets gelé (Faster R-CNN COCO) ? mAP, rappel.</p></div>
+  </div>
+  <p class="note" style="margin-top:32px">Contrainte imposée : un DDPM conditionnel entraîné <b>depuis zéro</b> ; Retinex est un <b>guide</b>, pas le générateur.</p>
+  <div class="pied"><span>Mouaad AMALIK · Problématique et données</span><span>2 / 10</span></div>
+  <aside>Mouaad (1 min). Trois difficultés : sombre, bruitée, couleurs faussées. Applications : vidéosurveillance, conduite, téléphones. Deux questions différentes : la fidélité, mesurée sur LOL-v2 où l'on a la vraie photo ; l'utilité pour un détecteur, mesurée sur ExDark. Ces deux questions n'auront pas la même réponse : c'est le fil rouge.</aside>
+</section>
+
+<!-- 3 · Données -->
+<section>
+  <p class="eyebrow">Données et protocole</p>
+  <h2>Deux jeux de données, un découpage sans fuite</h2>
+  <div class="ligne" style="gap:48px">
+    <div style="flex:0 0 auto">
+      <img src="img/dataset_lol.png" alt="Paires LOL-v2 : photo sombre, carte d'illumination, référence" style="height:600px;width:auto;border-radius:8px">
+      <p class="legende">LOL-v2 Real : sombre · carte d'illumination · référence</p>
+    </div>
+    <div class="col" style="gap:22px">
+      <div class="carte"><p class="etiquette">LOL-v2 Real : 689 + 100 paires</p><p class="note">Même scène, sombre et éclairée. Sert à apprendre et à mesurer la fidélité.</p></div>
+      <div class="carte"><p class="etiquette">ExDark : 1 000 images (12 classes)</p><p class="note">Vraies photos de nuit annotées. <b>Évaluation seulement</b>, jamais pour apprendre.</p></div>
+      <div class="carte accent"><p class="etiquette">Piège trouvé : 26 doublons</p><p class="note">Une scène est photographiée jusqu'à 12 fois. Découpage par scènes (corrélation &gt; 0,95) : 619 train / 70 validation, 0 doublon avec le test.</p></div>
+    </div>
+  </div>
+  <div class="pied"><span>Mouaad AMALIK · Problématique et données</span><span>3 / 10</span></div>
+  <aside>Mouaad (1 min 15). LOL-v2 donne des paires alignées. ExDark donne de vraies scènes de nuit avec des objets annotés, uniquement pour l'évaluation. Manipulation importante : un tirage au hasard mettait 26 scènes quasi identiques des deux côtés. Nous regroupons les images en scènes et tirons des scènes entières. Validation prise dans le train, test utilisé une seule fois à la fin. Je passe la parole à Steven.</aside>
+</section>
+
+<!-- 4 · Modèle -->
+<section>
+  <p class="eyebrow">Modèle</p>
+  <h2>Diffusion conditionnelle + guide Retinex</h2>
+  <img src="img/bruit.png" alt="Une image de plus en plus bruitée de l'étape 0 à 999" style="width:1664px;height:200px;object-fit:contain">
+  <div class="ligne" style="margin-top:22px">
+    <div class="carte"><p class="etiquette">1 · Abîmer puis apprendre à nettoyer</p><p class="note">On bruite une vraie photo en 1 000 étapes ; un U-Net de 13,6 M paramètres apprend à prédire le bruit.</p></div>
+    <div class="carte"><p class="etiquette">2 · Générer sous condition</p><p class="note">Partant du bruit pur, 50 pas DDIM, guidés à chaque pas par la photo sombre.</p></div>
+  </div>
+  <div class="ligne" style="margin-top:26px;align-items:center;gap:40px">
+    <img src="img/illumination.png" alt="Photo sombre, éclaircie et carte d'illumination" style="width:900px;height:244px;object-fit:contain">
+    <div class="carte accent"><p class="etiquette">Carte d'illumination L = flou(max(R,G,B))</p><p class="note">Sans apprentissage, donc sans fuite. Concaténée à la condition : un guide, le DDPM reste le seul générateur.</p></div>
+  </div>
+  <div class="pied"><span>Steven Hassane KABRE · Modèle et architecture</span><span>4 / 10</span></div>
+  <aside>Steven (1 min 15). Le modèle de diffusion apprend le chemin inverse d'un bruitage : il prédit le bruit ajouté. Pour générer, on part du bruit et on nettoie en 50 pas, en lui montrant la photo sombre. Retinex : image = réflectance × illumination. Nous estimons la lumière sans apprentissage par le maximum des couleurs lissé. Cette carte est seulement un guide.</aside>
+</section>
+
+<!-- 5 · Architecture -->
+<section>
+  <p class="eyebrow">Architecture adoptée</p>
+  <h2>Le pipeline, de l'entrée à la sortie</h2>
+  <svg viewBox="0 0 1664 470" width="1664" height="470" font-family="Inter, Arial, sans-serif">
+    <defs>
+      <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F3A5F"/></marker>
+    </defs>
+    <style>svg path{fill:none}svg marker path{fill:#1F3A5F}</style>
+    <g font-size="21" fill="#1A2033">
+      <!-- Entrées -->
+      <rect x="0" y="20" width="230" height="86" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="115" y="57" text-anchor="middle" font-weight="600">Photo sombre y</text><text x="115" y="86" text-anchor="middle" fill="#4A5568" font-size="18">3 × H × W</text>
+      <rect x="0" y="146" width="230" height="86" rx="10" fill="#fff" stroke="#8A5A00" stroke-width="2"/>
+      <text x="115" y="183" text-anchor="middle" font-weight="600">Carte L (MaxRGB)</text><text x="115" y="212" text-anchor="middle" fill="#4A5568" font-size="18">1 × H × W · B et C</text>
+      <rect x="0" y="272" width="230" height="86" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="115" y="309" text-anchor="middle" font-weight="600">Image bruitée x_t</text><text x="115" y="338" text-anchor="middle" fill="#4A5568" font-size="18">3 × H × W</text>
+      <rect x="0" y="388" width="230" height="64" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="115" y="427" text-anchor="middle" font-weight="600">Pas t (0…999)</text>
+      <path d="M115,106 L115,146" stroke="#8A5A00" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f)"/>
+      <!-- Concat -->
+      <rect x="300" y="100" width="170" height="180" rx="10" fill="#EEF2F7" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="385" y="180" text-anchor="middle" font-weight="600">Concaténation</text><text x="385" y="210" text-anchor="middle" fill="#4A5568" font-size="18">6 ou 7 canaux</text>
+      <path d="M230,63 L300,150" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <path d="M230,189 L300,189" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <path d="M230,315 L300,240" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <!-- U-Net -->
+      <rect x="540" y="60" width="330" height="260" rx="12" fill="#1F3A5F"/>
+      <text x="705" y="118" text-anchor="middle" font-weight="700" fill="#F7F6F2" font-size="26">U-Net conditionnel</text>
+      <text x="705" y="160" text-anchor="middle" fill="#D8DEE8" font-size="19">4 niveaux (64-128-128-256)</text>
+      <text x="705" y="192" text-anchor="middle" fill="#D8DEE8" font-size="19">blocs résiduels + attention</text>
+      <text x="705" y="224" text-anchor="middle" fill="#D8DEE8" font-size="19">GroupNorm, SiLU, dropout 0,1</text>
+      <text x="705" y="268" text-anchor="middle" fill="#E3A33B" font-size="21" font-weight="600">13,6 M paramètres, depuis zéro</text>
+      <path d="M470,190 L540,190" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <path d="M230,420 L705,420 L705,320" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <text x="470" y="410" text-anchor="middle" fill="#4A5568" font-size="17">encodage sinusoïdal du temps</text>
+      <!-- Sortie bruit -->
+      <rect x="940" y="140" width="170" height="100" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="1025" y="185" text-anchor="middle" font-weight="600">Bruit prédit ε̂</text><text x="1025" y="214" text-anchor="middle" fill="#4A5568" font-size="18">→ x̂₀</text>
+      <path d="M870,190 L940,190" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <!-- Entraînement -->
+      <rect x="1180" y="10" width="484" height="160" rx="10" fill="#FBEFD3" stroke="#E3A33B" stroke-width="2"/>
+      <text x="1422" y="46" text-anchor="middle" font-weight="700" fill="#8A5A00">Entraînement : pertes</text>
+      <text x="1200" y="84" font-size="19">• ‖ε − ε̂‖² (toutes variantes)</text>
+      <text x="1200" y="116" font-size="19">• + contours Sobel sur x̂₀, λ = 0,1 (C)</text>
+      <text x="1200" y="148" font-size="19">• + exposition blocs 16 px, λ = 1 (+ expo)</text>
+      <path d="M1110,170 L1180,110" stroke="#8A5A00" stroke-width="2" marker-end="url(#f)"/>
+      <!-- Inférence -->
+      <rect x="1180" y="210" width="484" height="100" rx="10" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+      <text x="1422" y="250" text-anchor="middle" font-weight="700">Inférence : DDIM 50 pas</text>
+      <text x="1422" y="282" text-anchor="middle" fill="#4A5568" font-size="18">η = 0, graine 0 → image restaurée x̂</text>
+      <path d="M1110,215 L1180,250" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+      <rect x="1180" y="350" width="484" height="100" rx="10" fill="#14192B"/>
+      <text x="1422" y="390" text-anchor="middle" font-weight="700" fill="#F2EFE8">Faster R-CNN COCO gelé</text>
+      <text x="1422" y="422" text-anchor="middle" fill="#A9B1C3" font-size="18">boîtes → mAP@0,5 sur ExDark</text>
+      <path d="M1422,310 L1422,350" stroke="#1F3A5F" stroke-width="2" marker-end="url(#f)"/>
+    </g>
+  </svg>
+  <table style="margin-top:26px;font-size:24px">
+    <tr class="entete"><th>Variante</th><th>Condition donnée au U-Net</th><th>Pertes</th></tr>
+    <tr><td>A</td><td>photo sombre seule</td><td>bruit</td></tr>
+    <tr><td>B</td><td>photo sombre + carte d'illumination</td><td>bruit</td></tr>
+    <tr class="retenu"><td>C (+ exposition : retenu)</td><td>photo sombre + carte d'illumination</td><td>bruit + contours (+ exposition)</td></tr>
+  </table>
+  <div class="pied"><span>Steven Hassane KABRE · Modèle et architecture</span><span>5 / 10</span></div>
+  <aside>Steven (1 min 30). Entrées : la photo sombre, la carte d'illumination (variantes B et C), l'image bruitée et le pas de temps. Elles sont concaténées et passent dans le U-Net de 13,6 millions de paramètres, qui prédit le bruit. À l'entraînement on ajoute deux pertes : les contours (Sobel) pour la variante C, et l'exposition par blocs, ajoutée après avoir constaté une surexposition d'environ 20 %. À l'inférence, 50 pas DDIM donnent l'image restaurée, ensuite passée au détecteur gelé. L'ablation A, B, C ajoute un ingrédient à la fois.</aside>
+</section>
+
+<!-- 6 · Expérimentation -->
+<section>
+  <p class="eyebrow">Expérimentation</p>
+  <h2>Environnement et choix des paramètres</h2>
+  <div class="ligne" style="gap:48px">
+    <div class="col" style="flex:1.05">
+      <table style="font-size:24px">
+        <tr class="entete"><th>Environnement</th><th></th></tr>
+        <tr><td>Machine</td><td>PC portable, RTX 3070 Laptop 8 Go</td></tr>
+        <tr><td>Système</td><td>Windows 11, Python 3.13</td></tr>
+        <tr><td>Bibliothèques</td><td>PyTorch 2.11 + CUDA 12.8 (venv)</td></tr>
+        <tr><td>Optimiseur</td><td>AdamW, lr 2·10⁻⁴, lot 16</td></tr>
+        <tr><td>Durée</td><td>30 000 pas (A/B/C), 20 000 (+ expo)</td></tr>
+        <tr><td>Stabilité</td><td>EMA 0,999, précision mixte, clip 1</td></tr>
+        <tr><td>Temps</td><td>≈ 2 h 30 par modèle · 5,3 s / image</td></tr>
+      </table>
+    </div>
+    <div class="col" style="gap:22px">
+      <div class="ligne" style="align-items:center;gap:24px">
+        <img src="img/patch.png" alt="Un patch de 128 px découpé dans une image" style="width:430px;height:auto">
+        <p class="note">Patchs de <b>128 px</b> : plus d'exemples, tient dans 8 Go ; mais le modèle ne voit jamais la scène entière.</p>
+      </div>
+      <div class="carte accent"><p class="etiquette">Tous les choix faits sur la validation</p><p class="note">Variante, poids des pertes, checkpoint. Le test n'est mesuré qu'une fois, à la fin.</p></div>
+      <div class="carte"><p class="etiquette">Essais documentés, y compris ratés</p><p class="note">Exposition ×3 et augmentations : non retenus, mais gardés dans le rapport.</p></div>
+    </div>
+  </div>
+  <div class="pied"><span>Steven Hassane KABRE · Modèle et architecture</span><span>6 / 10</span></div>
+  <aside>Steven (1 min). Tout a tourné sur un PC portable avec une RTX 3070 de 8 Go, sous Windows. Patchs de 128 pixels, lots de 16, AdamW, 20 000 à 30 000 pas, environ 2 h 30 par modèle. Chaque choix a été fait sur la validation. Nous avons aussi gardé les essais qui n'ont pas marché. Soufiane présente les résultats.</aside>
+</section>
+
+<!-- 7 · Résultats LOL -->
+<section>
+  <p class="eyebrow">Résultats · LOL-v2 test (100 images)</p>
+  <h2>Mieux que les méthodes classiques en SSIM et LPIPS</h2>
+  <div class="ligne" style="gap:44px">
+    <div class="col" style="flex:1.25">
+      <table style="font-size:24px">
+        <tr class="entete"><th>Méthode</th><th class="n">PSNR ↑</th><th class="n">SSIM ↑</th><th class="n">LPIPS ↓</th></tr>
+        <tr><td>Photo sombre</td><td class="n">9,72</td><td class="n">0,199</td><td class="n">0,519</td></tr>
+        <tr><td>Gamma 0,4</td><td class="n">18,75</td><td class="n">0,658</td><td class="n">0,319</td></tr>
+        <tr><td>CLAHE</td><td class="n">11,54</td><td class="n">0,423</td><td class="n">0,424</td></tr>
+        <tr><td>A (sombre seule)</td><td class="n">16,26</td><td class="n">0,768</td><td class="n">0,247</td></tr>
+        <tr><td>B (+ carte)</td><td class="n">16,86</td><td class="n">0,534</td><td class="n">0,329</td></tr>
+        <tr><td>C (+ carte + contours)</td><td class="n">16,03</td><td class="n">0,781</td><td class="n">0,247</td></tr>
+        <tr class="retenu"><td>C + exposition (retenu)</td><td class="n">17,01</td><td class="n">0,784</td><td class="n">0,236</td></tr>
+      </table>
+    </div>
+    <div class="col" style="gap:20px">
+      <p class="etiquette">Écart avec gamma, IC 95 % (bootstrap par scène)</p>
+      <div class="carte"><p class="etiquette">PSNR −1,75 dB [−3,84 ; +0,30]</p><p class="note">Contient 0 : pas significatif.</p></div>
+      <div class="carte accent"><p class="etiquette">SSIM +0,126 [+0,077 ; +0,172]</p><p class="note">Significatif, en notre faveur.</p></div>
+      <div class="carte accent"><p class="etiquette">LPIPS −0,082 [−0,130 ; −0,030]</p><p class="note">Significatif, en notre faveur.</p></div>
+    </div>
+  </div>
+  <img src="img/methodes.png" alt="Avant / après : sombre, gamma, CLAHE, notre modèle, référence" style="width:1664px;height:180px;object-fit:cover;object-position:center bottom;margin-top:28px;border-radius:6px">
+  <div class="pied"><span>Soufiane SADDOUN · Résultats</span><span>7 / 10</span></div>
+  <aside>Soufiane (1 min 30). Sur les 100 images de test, mesurées une seule fois : nos modèles battent gamma et CLAHE en SSIM et en LPIPS. Gamma garde le meilleur PSNR, mais l'écart n'est pas significatif : nous l'avons vérifié par bootstrap sur les 43 scènes. La perte d'exposition apporte environ +1 dB. B sans exposition est bruité : son checkpoint avait été choisi sur le seul PSNR, une erreur de protocole que nous signalons.</aside>
+</section>
+
+<!-- 8 · Résultats ExDark -->
+<section>
+  <p class="eyebrow">Résultats · ExDark (1 000 images)</p>
+  <h2>Mais la restauration n'aide pas le détecteur</h2>
+  <div class="ligne" style="gap:48px">
+    <div class="col" style="flex:1">
+      <table style="font-size:24px">
+        <tr class="entete"><th>Image donnée au détecteur</th><th class="n">mAP@0,5 ↑</th><th class="n">Rappel ↑</th></tr>
+        <tr><td>Photo sombre</td><td class="n">0,627</td><td class="n">0,804</td></tr>
+        <tr><td>Gamma 0,4</td><td class="n">0,570</td><td class="n">0,760</td></tr>
+        <tr><td>CLAHE</td><td class="n">0,628</td><td class="n">0,809</td></tr>
+        <tr><td>A (sombre seule)</td><td class="n">0,382</td><td class="n">0,566</td></tr>
+        <tr><td>B (+ carte)</td><td class="n">0,391</td><td class="n">0,580</td></tr>
+        <tr><td>C (+ carte + contours)</td><td class="n">0,432</td><td class="n">0,629</td></tr>
+        <tr class="retenu"><td>C + exposition</td><td class="n">0,408</td><td class="n">0,604</td></tr>
+      </table>
+      <p class="note" style="margin-top:16px">Faster R-CNN COCO gelé. L'ordre A &lt; B &lt; C montre que le guide et les contours aident aussi ici.</p>
+    </div>
+    <div class="col">
+      <img src="img/exdark_detections_00009.jpg" alt="Détections avant et après restauration sur ExDark" style="width:100%;height:auto;border-radius:6px">
+      <p class="legende">Avant / après : personnes et vélos détectés, voitures lointaines perdues, ciel devenu bleu.</p>
+      <img src="img/exdark_detections_00034.jpg" alt="Deuxième exemple de détections avant et après restauration" style="width:68%;height:auto;border-radius:6px;margin-top:20px">
+    </div>
+  </div>
+  <div class="pied"><span>Soufiane SADDOUN · Résultats</span><span>8 / 10</span></div>
+  <aside>Soufiane (1 min). Deuxième question : nos images aident-elles un détecteur ? Non. Le détecteur trouve déjà bien les objets sur les photos sombres : 0,627. Nos modèles font baisser la mAP. Mais l'ablation reste lisible : A &lt; B &lt; C. Hamza explique pourquoi.</aside>
+</section>
+
+<!-- 9 · Discussion -->
+<section>
+  <p class="eyebrow">Discussion</p>
+  <h2>Pourquoi l'œil et la machine ne sont pas d'accord</h2>
+  <div class="ligne">
+    <div class="carte"><p class="etiquette">Décalage de domaine</p><p class="note">Appris sur des intérieurs LOL uniformément sombres ; ExDark : rues, lampadaires colorés, écrans.</p></div>
+    <div class="carte"><p class="etiquette">Couleurs qui dérivent</p><p class="note">Dominante bleue (+0,145) : avec des patchs de 128 px, le modèle ignore l'ambiance de la scène.</p></div>
+    <div class="carte"><p class="etiquette">Petits objets effacés</p><p class="note">Textures inventées dans le noir ; voitures lointaines, bouteilles perdues.</p></div>
+  </div>
+  <div class="ligne" style="margin-top:32px">
+    <div class="carte accent"><p class="etiquette">Limites</p><ul style="font-size:23px;color:var(--doux)"><li>5,3 s par image contre &lt; 1 ms pour gamma</li><li>619 paires seulement, sur-apprentissage vers 20 000 pas</li><li>Images ExDark réduites à 768 px pour le DDPM</li></ul></div>
+    <div class="carte accent"><p class="etiquette">Pistes</p><ul style="font-size:23px;color:var(--doux)"><li>Restauration résiduelle dosée (entrée + α · correction)</li><li>Vignette globale contre la dérive de couleur</li><li>Entraîner sur de vraies scènes de nuit, avec le détecteur</li></ul></div>
+  </div>
+  <div class="pied"><span>Hamza ATMANI · Discussion et conclusion</span><span>9 / 10</span></div>
+  <aside>Hamza (1 min 30). La cause principale est le décalage de domaine : appris sur des intérieurs, appliqué à des rues. Le modèle fait dériver les couleurs, invente des textures dans les grandes zones noires, et efface les petits objets. Limites : le temps de calcul, le peu de données, la réduction à 768 pixels. Pistes : doser la correction, donner une vue globale de l'image, entraîner sur de vraies scènes de nuit.</aside>
+</section>
+
+<!-- 10 · Conclusion -->
+<section class="sombre">
+  <p class="eyebrow">Conclusion</p>
+  <p class="message">Une meilleure image pour l'œil<br>n'est pas une image plus utile pour la machine.</p>
+  <div class="ligne" style="margin-top:44px;gap:56px">
+    <div class="col">
+      <p class="etiquette" style="color:var(--ambre)">À retenir</p>
+      <ul>
+        <li>DDPM depuis zéro : SSIM 0,784, LPIPS 0,236, significativement mieux que gamma et CLAHE</li>
+        <li>Guide Retinex et contours utiles sur LOL comme sur ExDark</li>
+        <li>Protocole sans fuite, intervalles de confiance</li>
+      </ul>
+    </div>
+    <div class="col">
+      <p class="etiquette" style="color:var(--ambre)">Livrables</p>
+      <ul>
+        <li>Code : github.com/PALIGWENDE/NightVision-Gen</li>
+        <li>Notebook reproductible (Colab) et dataset avant / après (release v1.0)</li>
+        <li>Article IEEE en anglais</li>
+      </ul>
+    </div>
+  </div>
+  <p class="message" style="margin-top:auto;font-size:44px;color:var(--ambre)">Merci. Questions ?</p>
+  <div class="pied"><span>Hamza ATMANI · Discussion et conclusion</span><span>10 / 10</span></div>
+  <aside>Hamza (1 min). Un modèle de diffusion entraîné depuis zéro sur 619 paires restaure bien la structure, mieux que les méthodes classiques. Mais une meilleure image pour l'œil n'est pas une image plus utile pour un détecteur. Tout est reproductible : code, notebook, images générées et article. Merci, nous répondons à vos questions.</aside>
+</section>
+
+<div id="aide">← → pour naviguer · F pour le plein écran</div>
+<script>
+(function () {
+  if (!window.matchMedia('screen').matches) return;
+  var slides = Array.prototype.slice.call(document.querySelectorAll('section'));
+  var i = 0;
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    slides.forEach(function (el) { el.style.transform = 'translate(-50%, -50%) scale(' + s + ')'; });
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (el, k) { el.classList.toggle('active', k === i); });
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'PageDown', ' '].indexOf(e.key) >= 0) show(i + 1);
+    if (['ArrowLeft', 'PageUp'].indexOf(e.key) >= 0) show(i - 1);
+    if (e.key === 'f' || e.key === 'F') { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+  });
+  document.addEventListener('click', function (e) { show(e.clientX > window.innerWidth / 2 ? i + 1 : i - 1); });
+  window.addEventListener('resize', fit);
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
