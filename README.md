@@ -6,6 +6,15 @@ Amélioration de scènes nocturnes par **diffusion conditionnelle guidée par Re
 **Architecture imposée** : un DDPM conditionnel, entraîné **depuis zéro**, guidé par une carte
 d'illumination de type Retinex. Retinex est un guide, la diffusion est le générateur.
 
+## Livrables
+
+| Livrable | Où |
+|---|---|
+| Code (Git) | ce dépôt : [src/nightvision/](src/nightvision/), [configs/](configs/), [tests/](tests/) |
+| Dataset avant / après | [release v1.0](https://github.com/PALIGWENDE/NightVision-Gen/releases/tag/v1.0) (images générées et modèles) et [reports/figures/](reports/figures/) |
+| Notebook | [notebooks/NightVisionGen.ipynb](notebooks/NightVisionGen.ipynb) ([Colab](https://colab.research.google.com/github/PALIGWENDE/NightVision-Gen/blob/main/notebooks/NightVisionGen.ipynb)) |
+| Article IEEE (anglais) | [reports/latex/main.tex](reports/latex/main.tex) et ses figures dans [reports/latex/figures/](reports/latex/figures/) |
+
 ## Reproduire les résultats (notebook)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PALIGWENDE/NightVision-Gen/blob/main/notebooks/NightVisionGen.ipynb)

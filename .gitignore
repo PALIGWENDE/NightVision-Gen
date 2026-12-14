@@ -35,3 +35,9 @@ Regle/cours/*.pdf
 
 # Archive Overleaf (régénérée à partir de reports/latex/)
 reports/*.zip
+
+# Supports de soutenance et documents internes : gardés en local, hors du dépôt
+reports/soutenance/
+reports/Guide_*.pdf
+reports/latex/rapport_fr.tex
+CLAUDE.md
