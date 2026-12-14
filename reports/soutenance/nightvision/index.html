@@ -7,18 +7,20 @@
 <meta name="claude:search" content="Présentation de soutenance qui se parcourt comme un site web, sur un modèle de diffusion qui éclaircit les photos de nuit. Thème de l'ombre à la lumière : fond d'aurore dont la couleur change pour chaque orateur, transitions plein écran entre les parties des quatre membres, image réelle qui se débruite au défilement, schéma qui se dessine, comparateur avant après, résultats animés et aube en conclusion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 @property --acc{syntax:'<color>';inherits:true;initial-value:#7cf3ff}
 @property --acc2{syntax:'<color>';inherits:true;initial-value:#6d5cff}
 :root{color-scheme:dark;--bg:#07060d;--ink:#eeedf8;--dim:#a3a2bf;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.045);--ease:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.65,0,.35,1);
---f-hero:clamp(38px,min(5.3vw,13vh),128px);--f-h2:clamp(28px,min(4.1vw,7.2vh),74px);--f-lead:clamp(16px,min(1.5vw,2.8vh),27px);--f-body:clamp(14px,min(1.05vw,2.1vh),19px);--f-mono:clamp(11px,min(.85vw,1.7vh),15px);--pad:clamp(20px,7vw,150px)}
+--f-hero:clamp(48px,min(7.4vw,17vh),170px);--f-h2:clamp(32px,min(4.6vw,8.4vh),88px);--f-lead:clamp(16px,min(1.5vw,2.8vh),27px);--f-body:clamp(14px,min(1.05vw,2.1vh),19px);--f-mono:clamp(11px,min(.85vw,1.7vh),15px);--pad:clamp(20px,7vw,150px)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:auto;background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--f-body)/1.6 Inter,Arial,sans-serif;overflow-x:hidden;transition:--acc 1.2s var(--ease),--acc2 1.2s var(--ease),background-color 1.4s var(--ease),color 1.4s var(--ease)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--f-body)/1.6 Roboto,Arial,sans-serif;overflow-x:hidden;transition:--acc 1.2s var(--ease),--acc2 1.2s var(--ease),background-color 1.4s var(--ease),color 1.4s var(--ease)}
 img{display:block;max-width:100%}
-h1,h2,h3{font-family:Syne,sans-serif;margin:0;line-height:1;font-weight:800;letter-spacing:-.02em}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;margin:0;line-height:1.05;font-weight:400;letter-spacing:.005em}
+h3{letter-spacing:.02em;font-weight:400}
+h1,h2,h3,.num,.bigt,.quote,.chnum,.chwho,.stamp,.marq,#logo{font-synthesis:none}
 h2{font-size:var(--f-h2);max-width:24ch}
 h3{font-size:clamp(19px,1.6vw,30px);font-weight:700;margin-bottom:8px;letter-spacing:-.01em}
 p{margin:0}
@@ -36,9 +38,11 @@ p{margin:0}
 .card.key h3{color:var(--acc)}
 .grid{display:grid;gap:clamp(14px,1.6vw,28px)}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.split{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,80px);align-items:center}
-@media (max-width:900px){.g2,.g3,.g4,.split{grid-template-columns:minmax(0,1fr)}}
-.num{font:800 clamp(34px,min(5vw,9.5vh),100px)/1 Syne,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.split{display:grid;grid-template-columns:1.05fr 1fr;}
+.split.big{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.split{gap:clamp(24px,4vw,80px);align-items:center}
+@media (max-width:900px){.g2,.g3,.g4,.split,.split.big{grid-template-columns:minmax(0,1fr)}}
+.num{font:400 clamp(34px,min(5vw,9.5vh),100px)/1 Anton,Impact,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
 .lbl{color:var(--dim);margin-top:6px}
 
 /* ---------- fond : aurore + étoiles ---------- */
@@ -50,7 +54,7 @@ p{margin:0}
 
 /* ---------- interface fixe ---------- */
 #top{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:clamp(14px,2.4vh,26px) clamp(20px,3vw,54px);pointer-events:none}
-#logo{font:800 clamp(14px,1.1vw,19px) Syne,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+#logo{font:400 clamp(14px,1.1vw,19px) Anton,Impact,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 #logo i{width:12px;height:12px;border-radius:50%;background:conic-gradient(var(--acc),var(--acc2),var(--acc));box-shadow:0 0 14px var(--acc)}
 #who{font:600 var(--f-mono) 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;text-align:right}
 #who b{color:var(--acc);font-weight:600}
@@ -68,7 +72,7 @@ p{margin:0}
 #ctrl button:hover{background:rgba(255,255,255,.08)}
 #ctrl button:active{transform:scale(.95)}
 #ctrl button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#notes{position:fixed;left:50%;bottom:74px;transform:translate(-50%,16px);width:min(860px,calc(100vw - 28px));z-index:44;background:rgba(10,10,22,.94);border:1px solid var(--line);border-radius:14px;padding:16px 20px;color:#eeedf8;font:16px/1.55 Inter,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease)}
+#notes{position:fixed;left:50%;bottom:74px;transform:translate(-50%,16px);width:min(860px,calc(100vw - 28px));z-index:44;background:rgba(10,10,22,.94);border:1px solid var(--line);border-radius:14px;padding:16px 20px;color:#eeedf8;font:16px/1.55 Roboto,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease)}
 #notes.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #notes strong{color:var(--acc)}
 
@@ -112,7 +116,7 @@ section.s{position:relative;min-height:100vh;padding:clamp(76px,11vh,140px) var(
 .names{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:clamp(18px,3.5vh,40px)}
 .names span{font:600 var(--f-mono) 'JetBrains Mono',monospace;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
 .names span:nth-child(1){border-color:#3de0ff88}.names span:nth-child(2){border-color:#b388ff88}.names span:nth-child(3){border-color:#ffb54788}.names span:nth-child(4){border-color:#ff6b8b88}
-.lamp{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:3/2;max-height:62vh;box-shadow:0 40px 120px -30px color-mix(in srgb,var(--acc) 55%,transparent)}
+.lamp{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:3/2;max-height:72vh;box-shadow:0 40px 120px -30px color-mix(in srgb,var(--acc) 55%,transparent)}
 .lamp.in{transform:perspective(1200px) rotateY(-12deg) rotateX(5deg);transition:transform .8s var(--ease),opacity 1s}
 .lamp.in:hover{transform:perspective(1200px) rotateY(-3deg) rotateX(1deg)}
 .lamp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -133,19 +137,19 @@ section.s{position:relative;min-height:100vh;padding:clamp(76px,11vh,140px) var(
 .chap .blinds i{flex:1;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 90%,#000),color-mix(in srgb,var(--acc2) 75%,#000));transform-origin:top;transform:scaleY(0)}
 .chap .rays{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--acc) 55%,transparent) 0deg 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 10%,transparent 60%);mask-image:radial-gradient(circle,#000 10%,transparent 60%);opacity:0;z-index:1}
 .chap .inner{position:relative;z-index:2;will-change:transform,opacity}
-.chnum{font:800 clamp(110px,min(24vw,40vh),440px)/.8 Syne,sans-serif;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.9);letter-spacing:-.05em;opacity:0}
-.chwho{font:800 clamp(32px,min(6vw,10vh),118px)/1 Syne,sans-serif;color:#fff;margin-top:clamp(10px,2vh,24px);letter-spacing:-.02em}
+.chnum{font:400 clamp(110px,min(24vw,40vh),440px)/.8 Anton,Impact,sans-serif;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.9);letter-spacing:0;opacity:0}
+.chwho{font:400 clamp(32px,min(6vw,10vh),118px)/1 Anton,Impact,sans-serif;color:#fff;margin-top:clamp(10px,2vh,24px);letter-spacing:0}
 .chwho .lt{display:inline-block;opacity:0;will-change:transform,opacity,filter}
 .chtitle{font:600 clamp(12px,min(1.1vw,2.1vh),19px) 'JetBrains Mono',monospace;letter-spacing:.3em;text-transform:uppercase;color:#fff;margin-top:clamp(14px,2.6vh,30px);opacity:0}
 .chtitle span{display:inline-block;padding:8px 16px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(0,0,0,.15)}
 
 /* ---------- problème ---------- */
-.marq{white-space:nowrap;font:800 clamp(44px,min(8.5vw,13vh),180px)/1 Syne,sans-serif;letter-spacing:-.03em;margin:0 calc(var(--pad)*-1) clamp(16px,3vh,40px);will-change:transform;color:transparent;-webkit-text-stroke:1px var(--line)}
+.marq{white-space:nowrap;font:400 clamp(44px,min(8.5vw,13vh),180px)/1 Anton,Impact,sans-serif;letter-spacing:0;margin:0 calc(var(--pad)*-1) clamp(16px,3vh,40px);will-change:transform;color:transparent;-webkit-text-stroke:1px var(--line)}
 .marq em{font-style:normal;-webkit-text-stroke:0;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 35%,transparent),color-mix(in srgb,var(--acc2) 25%,transparent));font:700 20px Syne,sans-serif}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 35%,transparent),color-mix(in srgb,var(--acc2) 25%,transparent));font:400 20px Anton,Impact,sans-serif}
 
 /* ---------- données ---------- */
-.stamp{display:inline-flex;gap:14px;align-items:center;border-radius:14px;padding:10px 18px;font:800 clamp(20px,2vw,34px) Syne,sans-serif;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#07060d;transform:rotate(-2deg)}
+.stamp{display:inline-flex;gap:14px;align-items:center;border-radius:14px;padding:10px 18px;font:400 clamp(20px,2vw,34px) Anton,Impact,sans-serif;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#07060d;transform:rotate(-2deg)}
 .stamp.in{animation:stamp .7s var(--ease) both}
 @keyframes stamp{0%{transform:scale(1.7) rotate(-8deg);opacity:0}60%{transform:scale(.95) rotate(-1deg);opacity:1}100%{transform:rotate(-2deg)}}
 .splitbar{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-top:12px;font:600 var(--f-mono) 'JetBrains Mono',monospace}
@@ -157,10 +161,10 @@ section.s{position:relative;min-height:100vh;padding:clamp(76px,11vh,140px) var(
 #diff{height:340vh}
 .diff{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,80px);align-items:center}
 @media (max-width:900px){.diff{grid-template-columns:minmax(0,1fr)}}
-.cv{position:relative;border-radius:22px;overflow:hidden;max-width:calc(62vh * 1.5);box-shadow:0 30px 100px -30px color-mix(in srgb,var(--acc) 60%,transparent)}
+.cv{position:relative;border-radius:22px;overflow:hidden;max-width:calc(72vh * 1.5);box-shadow:0 30px 100px -30px color-mix(in srgb,var(--acc) 60%,transparent)}
 .cv canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#000}
 .cv .tag{position:absolute;left:14px;top:12px;font:var(--f-mono) 'JetBrains Mono',monospace;background:rgba(0,0,0,.55);color:#fff;padding:5px 10px;border-radius:8px}
-.bigt{font:800 clamp(44px,min(7.5vw,13vh),150px)/1 Syne,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.bigt{font:400 clamp(44px,min(7.5vw,13vh),150px)/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
 .steps{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .step{border-left:3px solid var(--line);padding:6px 0 6px 18px;opacity:.3;transition:opacity .5s,border-color .5s,transform .7s var(--ease)}
 .step.on{opacity:1;border-color:var(--acc);transform:translateX(10px)}
@@ -168,13 +172,13 @@ section.s{position:relative;min-height:100vh;padding:clamp(76px,11vh,140px) var(
 
 /* ---------- architecture ---------- */
 #archs{height:300vh}
-#arch{width:100%;height:auto;max-height:60vh}
+#arch{width:100%;height:auto;max-height:68vh}
 #arch .nd{opacity:.06;transform-box:fill-box;transform-origin:center;transition:opacity .6s var(--ease),transform .8s var(--ease)}
 #arch .nd:not(.on){transform:scale(.9) translateY(12px)}
 #arch .nd.on{opacity:1}
 #arch .nd rect{fill:rgba(255,255,255,.05);stroke:var(--acc);stroke-width:2}
 #arch .nd.k rect{fill:color-mix(in srgb,var(--acc) 16%,transparent);stroke:var(--acc2)}
-#arch text{font-family:Inter,sans-serif;fill:var(--ink);font-size:24px;font-weight:600}
+#arch text{font-family:Roboto,sans-serif;fill:var(--ink);font-size:24px;font-weight:600}
 #arch text.s{fill:var(--dim);font-size:19px;font-weight:400}
 #arch path{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -190,11 +194,11 @@ section.s{position:relative;min-height:100vh;padding:clamp(76px,11vh,140px) var(
 @keyframes blink{50%{opacity:0}}
 
 /* ---------- résultats ---------- */
-.cmp{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/2;max-width:calc(42vh * 1.5);user-select:none;touch-action:pan-y;box-shadow:0 30px 90px -30px color-mix(in srgb,var(--acc) 60%,transparent)}
+.cmp{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/2;max-width:calc(60vh * 1.5);user-select:none;touch-action:pan-y;box-shadow:0 30px 90px -30px color-mix(in srgb,var(--acc) 60%,transparent)}
 .cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cmp .top{clip-path:inset(0 0 0 var(--cut,50%))}
 .cmp .handle{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
-.cmp .handle::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px Inter;color:#07060d;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.cmp .handle::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px Roboto;color:#07060d;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 .cmp .lt,.cmp .rt{position:absolute;top:12px;font:var(--f-mono) 'JetBrains Mono',monospace;background:rgba(0,0,0,.6);color:#fff;padding:5px 10px;border-radius:8px}
 .cmp .lt{left:12px}.cmp .rt{right:12px}
 .cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
@@ -221,7 +225,7 @@ section.s{position:relative;min-height:100vh;padding:clamp(76px,11vh,140px) var(
 /* ---------- aube ---------- */
 body.dawn{--bg:#fff7ef;--ink:#1d1a2e;--dim:#5d5870;--line:rgba(29,26,46,.14);--card:rgba(255,255,255,.7)}
 body.dawn #ctrl{background:rgba(255,255,255,.85)}
-.quote{font:800 clamp(28px,min(4.4vw,8vh),84px)/1.05 Syne,sans-serif;letter-spacing:-.02em;max-width:22ch}
+.quote{font:400 clamp(28px,min(4.4vw,8vh),84px)/1.05 Anton,Impact,sans-serif;letter-spacing:0;max-width:22ch}
 .quote .wd{display:inline-block;opacity:.12;transform:translateY(.15em);transition:opacity .6s,transform .8s var(--ease)}
 .quote .wd.on{opacity:1;transform:none}
 .links ul{list-style:none;padding:0;margin:0}.links li{margin:6px 0}
@@ -281,7 +285,7 @@ body.dawn #ctrl{background:rgba(255,255,255,.85)}
 </section>
 
 <section class="s" id="data" data-c="1" data-name="Données" data-who="Mouad AMALIK" data-n="Mouad (1 min 15). LOL-v2 donne des paires alignées. ExDark donne de vraies scènes de nuit annotées, uniquement pour l'évaluation. Un tirage au hasard mettait 26 scènes quasi identiques des deux côtés : nous regroupons les images en scènes et tirons des scènes entières. Je passe la parole à Steven.">
-  <div class="split">
+  <div class="split big">
     <div>
       <p class="kick" data-rv="left">Données et protocole</p>
       <h2 data-split>Deux jeux de données, zéro fuite</h2>
@@ -293,7 +297,7 @@ body.dawn #ctrl{background:rgba(255,255,255,.85)}
       </div>
     </div>
     <div>
-      <div class="cur" data-cur style="display:inline-block"><img src="img/dataset_lol.png" alt="Paires LOL-v2 : photo sombre, carte d'illumination, référence" style="max-height:42vh;width:auto"></div>
+      <div class="cur" data-cur><img src="img/dataset_lol.png" alt="Paires LOL-v2 : photo sombre, carte d'illumination, référence" style="width:100%;max-height:58vh;object-fit:contain"></div>
       <div data-rv="up" style="--i:2;margin-top:22px">
         <span class="stamp" data-stamp>26 doublons → 0</span>
         <p class="sub" style="margin-top:12px">Vignettes 48 × 32, corrélation &gt; 0,95, regroupement par scène. Similarité max avec le test : 0,696.</p>
@@ -367,7 +371,7 @@ body.dawn #ctrl{background:rgba(255,255,255,.85)}
       </div>
     </div>
     <div>
-      <div class="cur" data-cur><img src="img/patch.png" alt="Un patch de 128 pixels découpé dans une image" style="width:100%;max-height:36vh;object-fit:contain;object-position:left"></div>
+      <div class="cur" data-cur><img src="img/patch.png" alt="Un patch de 128 pixels découpé dans une image" style="width:100%;max-height:54vh;object-fit:contain;object-position:left"></div>
       <div class="card key" data-rv="up" style="--i:3;margin-top:22px"><h3>Choix sur la validation</h3><p class="sub">Variante, poids des pertes, checkpoint : tout est choisi sur 70 images de validation. Le test n'est mesuré qu'une fois. Essais ratés (exposition ×3, augmentations) gardés.</p></div>
     </div>
   </div>
@@ -406,11 +410,11 @@ body.dawn #ctrl{background:rgba(255,255,255,.85)}
 <section class="s" id="exd" data-c="3" data-name="Résultats ExDark" data-who="Soufiane SADDOUN" data-n="Soufiane (1 min). Deuxième question : nos images aident-elles un détecteur ? Non. Il trouve déjà bien les objets sur les photos sombres : 0,627. Nos modèles font baisser la mAP. Mais l'ablation reste lisible : A < B < C. Hamza explique pourquoi.">
   <p class="kick" data-rv="left">Résultats · ExDark, 1 000 images</p>
   <h2 data-split>Mais le détecteur n'en profite pas</h2>
-  <div class="split" style="margin-top:clamp(20px,4vh,40px)">
+  <div class="split big" style="margin-top:clamp(20px,4vh,40px)">
     <div data-rv="up"><p class="sub" style="margin-bottom:10px">mAP@0,5 d'un Faster R-CNN COCO gelé</p><div class="bars" id="b-map"></div><p class="sub" style="margin-top:14px">A &lt; B &lt; C : la carte d'illumination et les contours aident aussi ici.</p></div>
     <div class="grid" style="gap:16px">
-      <div class="cur" data-cur style="justify-self:start"><img src="img/exdark_detections_00009.jpg" alt="Détections du détecteur avant et après restauration, exemple 1" style="max-height:30vh;width:auto"></div>
-      <div class="cur" data-cur style="justify-self:start"><img src="img/exdark_detections_00034.jpg" alt="Détections avant et après restauration, exemple 2" style="max-height:28vh;width:auto"></div>
+      <div class="cur" data-cur><img src="img/exdark_detections_00009.jpg" alt="Détections du détecteur avant et après restauration, exemple 1" style="width:100%;max-height:40vh;object-fit:contain"></div>
+      <div class="cur" data-cur><img src="img/exdark_detections_00034.jpg" alt="Détections avant et après restauration, exemple 2" style="width:100%;max-height:38vh;object-fit:contain"></div>
     </div>
   </div>
 </section>
