@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite it as below."
+title: "NightVision Gen: Retinex-Guided Conditional Diffusion for Low-Light Enhancement"
+type: software
+authors:
+  - family-names: Amalik
+    given-names: Mouad
+  - family-names: Kabre
+    given-names: Steven Hassane
+  - family-names: Saddoun
+    given-names: Soufiane
+  - family-names: Atmani
+    given-names: Hamza
+version: 1.0.0
+date-released: 2026-12-14
+license: MIT
+repository-code: "https://github.com/PALIGWENDE/NightVision-Gen"
+keywords:
+  - low-light image enhancement
+  - diffusion models
+  - DDPM
+  - Retinex
+  - object detection

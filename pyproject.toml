@@ -4,16 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nightvision"
-version = "0.1.0"
-description = "NightVision Gen : amélioration de scènes nocturnes par diffusion guidée par Retinex"
+version = "1.0.0"
+description = "Low-light image enhancement with a Retinex-guided conditional diffusion model trained from scratch"
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Mouad AMALIK" },
+    { name = "Steven Hassane KABRE" },
+    { name = "Soufiane SADDOUN" },
+    { name = "Hamza ATMANI" },
+]
+keywords = ["low-light enhancement", "diffusion", "DDPM", "Retinex", "object detection"]
+
 dependencies = [
     "torch>=2.1",
     "numpy>=1.24",
     "opencv-python-headless>=4.8",
     "pyyaml>=6.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/PALIGWENDE/NightVision-Gen"
 
 [project.optional-dependencies]
 detection = ["torchvision>=0.16"]

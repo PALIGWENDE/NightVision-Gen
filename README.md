@@ -1,183 +1,228 @@
+<div align="center">
+
 # NightVision Gen
 
-Amélioration de scènes nocturnes par **diffusion conditionnelle guidée par Retinex** (Fiche 10).
+**Low-light image enhancement with a Retinex-guided conditional diffusion model, trained from scratch**
 
-**Problème** : rendre visibles des images peu éclairées sans altérer les objets utiles à la détection.
-**Architecture imposée** : un DDPM conditionnel, entraîné **depuis zéro**, guidé par une carte
-d'illumination de type Retinex. Retinex est un guide, la diffusion est le générateur.
-
-## Livrables
-
-| Livrable | Où |
-|---|---|
-| Code (Git) | ce dépôt : [src/nightvision/](src/nightvision/), [configs/](configs/), [tests/](tests/) |
-| Dataset avant / après | [release v1.0](https://github.com/PALIGWENDE/NightVision-Gen/releases/tag/v1.0) (images générées et modèles) et [reports/figures/](reports/figures/) |
-| Notebook | [notebooks/NightVisionGen.ipynb](notebooks/NightVisionGen.ipynb) ([Colab](https://colab.research.google.com/github/PALIGWENDE/NightVision-Gen/blob/main/notebooks/NightVisionGen.ipynb)) |
-| Article IEEE (anglais) | [reports/latex/main.tex](reports/latex/main.tex) et ses figures dans [reports/latex/figures/](reports/latex/figures/) |
-
-## Reproduire les résultats (notebook)
-
+[![CI](https://github.com/PALIGWENDE/NightVision-Gen/actions/workflows/ci.yml/badge.svg)](https://github.com/PALIGWENDE/NightVision-Gen/actions/workflows/ci.yml)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PALIGWENDE/NightVision-Gen/blob/main/notebooks/NightVisionGen.ipynb)
+[![Release](https://img.shields.io/github/v/release/PALIGWENDE/NightVision-Gen)](https://github.com/PALIGWENDE/NightVision-Gen/releases/tag/v1.0)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[notebooks/NightVisionGen.ipynb](notebooks/NightVisionGen.ipynb) télécharge LOL-v2, refait le
-contrôle des fuites, récupère les poids et les images générées de la
-[release v1.0](https://github.com/PALIGWENDE/NightVision-Gen/releases/tag/v1.0), recalcule
-PSNR/SSIM/LPIPS et les intervalles de confiance, puis lance le modèle final en direct.
-Le papier (IEEE, anglais) est dans [reports/latex/main.tex](reports/latex/main.tex).
+Mouad AMALIK · Steven Hassane KABRE · Soufiane SADDOUN · Hamza ATMANI
 
-## Résultats en bref
+[Paper](reports/latex/main.tex) · [Notebook](notebooks/NightVisionGen.ipynb) · [Weights & outputs](https://github.com/PALIGWENDE/NightVision-Gen/releases/tag/v1.0) · [Version française](README.fr.md)
 
-Rapport complet : [reports/latex/main.tex](reports/latex/main.tex) · tableaux :
-[reports/RESULTATS.md](reports/RESULTATS.md) · intervalles de confiance :
-[reports/INTERVALLES.md](reports/INTERVALLES.md).
+![Dark input, gamma, CLAHE, our model and ground truth on a LOL-v2 test image](reports/latex/figures/methods_test.png)
 
-**Test LOL-v2 Real** (100 paires, mesuré une seule fois, modèle choisi sur la validation) :
+</div>
 
-| Méthode | PSNR ↑ | SSIM ↑ | LPIPS ↓ |
-|---|---|---|---|
-| Image sombre | 9,72 | 0,199 | 0,519 |
-| Gamma 0,4 | 18,75 | 0,658 | 0,319 |
-| CLAHE | 11,54 | 0,423 | 0,424 |
-| A / B / C | 16,26 / 16,86 / 16,03 | 0,768 / 0,534 / 0,781 | 0,247 / 0,329 / 0,247 |
-| **C + exposition (retenu)** | 17,01 | 0,784 | **0,236** |
-| C + exposition, moyenne de 4 tirages | 17,54 | **0,815** | 0,258 |
+## Overview
 
-Le modèle retenu est significativement meilleur que gamma en SSIM et en LPIPS (bootstrap sur les 43
-scènes) ; l'avance de gamma en PSNR n'est pas significative.
+Night photos are dark, noisy and colour-shifted. NightVision Gen restores them with a **conditional
+DDPM** that is guided by a **Retinex illumination map**, and asks two separate questions:
 
-**ExDark** (1 000 images stratifiées, Faster R-CNN COCO gelé) :
+1. **Fidelity**: does the restored image match the real well-lit photo? (LOL-v2 Real, PSNR / SSIM / LPIPS)
+2. **Utility**: does a frozen object detector work better on the restored image? (ExDark, mAP@0.5)
 
-| Méthode | Image sombre | Gamma | CLAHE | A | B | C | C + exposition |
+Key points:
+
+- The diffusion model is the generator and is **trained from scratch** (13.6 M parameters, no pretrained weights).
+- The illumination map `L = Gσ * max(R, G, B)` is **learning-free** and only **guides** the model.
+- All choices were made on a **scene-level validation split** taken from LOL train; the LOL test set was measured once.
+- ExDark is used **for evaluation only**.
+
+## Results
+
+**LOL-v2 Real test** (100 pairs, 43 scenes, 95 % scene-level bootstrap intervals in [reports/INTERVALLES.md](reports/INTERVALLES.md)):
+
+| Method | PSNR ↑ | SSIM ↑ | LPIPS ↓ | s / image |
+|---|---|---|---|---|
+| Dark input | 9.72 | 0.199 | 0.519 | – |
+| Gamma 0.4 | **18.75** | 0.658 | 0.319 | 0.002 |
+| CLAHE | 11.54 | 0.423 | 0.424 | 0.010 |
+| A · dark image only | 16.26 | 0.768 | 0.247 | 5.9 |
+| B · + illumination map | 16.86 | 0.534 | 0.329 | 5.2 |
+| C · + edge loss | 16.03 | 0.781 | 0.247 | 5.1 |
+| **C + exposure loss (selected)** | 17.01 | 0.784 | **0.236** | 5.3 |
+| C + exposure, mean of 4 samples | 17.54 | **0.815** | 0.258 | 26.0 |
+
+Against gamma, the selected model is significantly better in SSIM (+0.126 [0.077; 0.172]) and LPIPS
+(−0.082 [−0.130; −0.030]); gamma's PSNR lead (−1.75 dB [−3.84; 0.30]) is not significant.
+
+**ExDark** (1,000 class-stratified images, frozen COCO Faster R-CNN):
+
+| | Dark input | Gamma | CLAHE | A | B | C | C + exposure |
 |---|---|---|---|---|---|---|---|
-| mAP@0,5 | 0,627 | 0,570 | **0,628** | 0,382 | 0,391 | 0,432 | 0,408 |
+| mAP@0.5 ↑ | 0.627 | 0.570 | **0.628** | 0.382 | 0.391 | 0.432 | 0.408 |
+| Recall ↑ | 0.804 | 0.760 | **0.809** | 0.566 | 0.580 | 0.629 | 0.604 |
 
-La restauration ne rend pas le détecteur meilleur : il est déjà robuste à l'obscurité, et le modèle,
-appris sur des intérieurs, déforme les couleurs des scènes de rue (décalage de domaine). Le guide
-Retinex et la perte de contours aident pourtant aussi sur ExDark (A < B < C).
+**Negative result:** the diffusion outputs lower detection accuracy. The detector is already robust to
+darkness, and a model trained on indoor LOL scenes shifts the colours of outdoor ExDark scenes (domain
+shift). The ablation still holds on ExDark (A < B < C). Per-lighting and indoor/outdoor breakdowns
+are in [reports/RESULTATS.md](reports/RESULTATS.md).
 
-## Variantes
+## Method
 
-| Modèle | Condition du DDPM | Perte | Configuration |
-|--------|-------------------|-------|---------------|
-| **A** référence | image sombre | MSE sur ε | [configs/model_a.yaml](configs/model_a.yaml) |
-| **B** + illumination | image sombre ⊕ L = G_σ * max(R, G, B) | MSE sur ε | [configs/model_b.yaml](configs/model_b.yaml) |
-| **C** + contours | comme B | MSE sur ε + λ·ᾱ_t·‖Sobel(x̂₀) − Sobel(x₀)‖₁ | [configs/model_c.yaml](configs/model_c.yaml) |
-| Gamma, CLAHE | méthodes classiques | – | `--method gamma` / `--method clahe` |
-
-L'entrée du modèle est l'image sombre (et la carte d'illumination pour B et C), avec le pas de diffusion
-et le bruit. La sortie est l'image éclaircie. L'inférence se fait avec DDIM (50 pas par défaut).
-
-## Organisation
-
-```
-configs/            expériences A/B/C (YAML)
-data/raw/           LOL-v2, ExDark (non versionnés)
-docs/REGLES.md      règles du projet et façon de les vérifier
-models/             checkpoints (non versionnés)
-notebooks/          exploration seulement
-reports/            figures et résultats d'évaluation
-scripts/            check_rules.py
-src/nightvision/
-  config.py         configuration typée et validée
-  data/             LOL (paires, patchs 128 px), ExDark (COCO, stratification), contrôle des fuites
-  illumination/     estimateur Retinex sans apprentissage (max RGB lissé)
-  models/           U-Net conditionnel, DDPM/DDIM, conditionnement, fabrique et checkpoints
-  losses/           MSE sur ε et perte de conservation des contours
-  enhancers/        interface Enhancer : sombre, gamma, CLAHE, diffusion
-  evaluation/       PSNR/SSIM/LPIPS/NIQE, saturation, artefacts, mAP/rappel, temps, figures
-  training/         Trainer, EMA
-  cli/              nv-train, nv-evaluate, nv-enhance
-tests/              pytest
+```mermaid
+flowchart LR
+    Y[Dark image y] --> CAT
+    Y --> L[Illumination map<br/>L = blur max R,G,B]
+    L --> CAT[Concatenate<br/>6 or 7 channels]
+    X[Noisy image x_t] --> CAT
+    CAT --> U[Conditional U-Net<br/>64-128-128-256, attention<br/>13.6 M params]
+    T[Step t] --> U
+    U --> E[Predicted noise ε̂]
+    E --> D[DDIM, 50 steps]
+    D --> O[Restored image]
+    O --> F[Frozen Faster R-CNN<br/>mAP on ExDark]
 ```
 
-## Installation
+| Variant | Condition | Training loss | Config |
+|---|---|---|---|
+| **A** | dark image | MSE on ε | [model_a.yaml](configs/model_a.yaml) |
+| **B** | dark image ⊕ illumination map | MSE on ε | [model_b.yaml](configs/model_b.yaml) |
+| **C** | as B | + 0.1 · ᾱ_t · ‖Sobel(x̂₀) − Sobel(x₀)‖₁ | [model_c.yaml](configs/model_c.yaml) |
+| **C + exposure** | as B | + exposure loss (16 px block means of x̂₀) | [model_c_expo.yaml](configs/model_c_expo.yaml) |
+
+Auxiliary losses act on the predicted clean image x̂₀ and are weighted by ᾱ_t, so they only count at
+low noise levels. Training uses 128 px patches, batch 16, AdamW 2e-4, EMA 0.999 and mixed precision
+on one RTX 3070 Laptop (8 GB), about 2 h 30 per model.
+
+## Deliverables
+
+| Requested deliverable | Where |
+|---|---|
+| Source code | [src/nightvision/](src/nightvision/), [configs/](configs/), [tests/](tests/) |
+| Before / after dataset | [Release v1.0](https://github.com/PALIGWENDE/NightVision-Gen/releases/tag/v1.0) (all LOL test outputs, per-image metrics) · [reports/figures/](reports/figures/) |
+| Notebook | [notebooks/NightVisionGen.ipynb](notebooks/NightVisionGen.ipynb) · [Open in Colab](https://colab.research.google.com/github/PALIGWENDE/NightVision-Gen/blob/main/notebooks/NightVisionGen.ipynb) |
+| IEEE paper (English) | [reports/latex/main.tex](reports/latex/main.tex) with figures in [reports/latex/figures/](reports/latex/figures/) |
+| Models A / B / C | [Release v1.0](https://github.com/PALIGWENDE/NightVision-Gen/releases/tag/v1.0) (6 checkpoints) |
+| Before / after with detections | [reports/latex/figures/](reports/latex/figures/) (`exdark_detections_*.jpg`) |
+| Comparison tables, ablation | [reports/RESULTATS.md](reports/RESULTATS.md), [reports/INTERVALLES.md](reports/INTERVALLES.md) |
+| Leakage control | [docs/DONNEES.md](docs/DONNEES.md) and [src/nightvision/data/splits.py](src/nightvision/data/splits.py) |
+| Failure analysis, applied utility | Paper, sections Results and Discussion; mAP per lighting type in [reports/RESULTATS.md](reports/RESULTATS.md) |
+
+## Quick start
+
+The fastest way to reproduce the numbers is the [Colab notebook](https://colab.research.google.com/github/PALIGWENDE/NightVision-Gen/blob/main/notebooks/NightVisionGen.ipynb):
+it downloads LOL-v2, re-runs the leakage check, fetches the weights and outputs from the release,
+recomputes PSNR / SSIM / LPIPS and the confidence intervals, and runs the final model live.
+
+Local installation:
 
 ```bash
-python -m venv .venv && .venv\Scripts\activate          # Windows
+git clone https://github.com/PALIGWENDE/NightVision-Gen.git
+cd NightVision-Gen
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 pip install -r requirements-dev.txt
 pip install -e .
 ```
 
-## Données
-
-1. **LOL-v2 Real_captured** (689 paires d'entraînement, 100 de test) → `data/raw/LOL-v2/Real_captured/{Train,Test}/{Low,Normal}`.
-   LOL-v1 seul (15 paires de test) ne suffit pas pour conclure. Pour combiner les deux, indiquer
-   `lol_version: v1+v2` et le déclarer dans le rapport.
-2. **ExDark** (évaluation de la détection uniquement) : https://github.com/cs-chan/Exclusively-Dark-Image-Dataset
-   → `data/raw/ExDark/ExDark/<Classe>/*` et `data/raw/ExDark/ExDark_Annno/<Classe>/*.txt`.
-
-## Utilisation
+Enhance one image with the released model:
 
 ```bash
-# Entraînement (sur le train LOL seulement ; les fuites sont contrôlées avant de commencer)
-python -m nightvision.cli.train --config configs/model_a.yaml
-python -m nightvision.cli.train --config configs/model_b.yaml
-python -m nightvision.cli.train --config configs/model_c.yaml
-
-# Qualité d'image sur LOL-test : PSNR, SSIM, LPIPS, saturation, artefacts, temps
-python -m nightvision.cli.evaluate --method sombre --dataset lol   # --config configs/model_a.yaml pour d'autres chemins
-python -m nightvision.cli.evaluate --method gamma  --dataset lol
-python -m nightvision.cli.evaluate --method clahe  --dataset lol
-python -m nightvision.cli.evaluate --checkpoint models/model_c/last.pt --dataset lol
-
-# Utilité sur ExDark : détecteur COCO gelé, mAP@0,5, rappel, NIQE. Comparer avec --method sombre
-python -m nightvision.cli.evaluate --method sombre --dataset exdark
-python -m nightvision.cli.evaluate --checkpoint models/model_c/last.pt --dataset exdark
-
-# Ablation sur le nombre de pas DDIM (temps et qualité)
-python -m nightvision.cli.evaluate --checkpoint models/model_c/last.pt --dataset lol --ddim-steps 10
+curl -L -o models/model_c_expo_best.pt https://github.com/PALIGWENDE/NightVision-Gen/releases/download/v1.0/model_c_expo_best.pt
+python -m nightvision.cli.enhance --checkpoint models/model_c_expo_best.pt -i night.png -o restored.png
 ```
 
-### Entraînement la nuit, avec reprise automatique
+## Data
 
-L'entraînement complet dure plusieurs heures par variante. Il peut être découpé sur plusieurs nuits :
-
-```powershell
-# Crée une tâche Windows qui lance A, puis B, puis C chaque soir de 23:00 à 07:00
-powershell -ExecutionPolicy Bypass -File scripts\planifier_entrainement.ps1 -MaxSteps 30000
-# Supprimer la tâche
-powershell -ExecutionPolicy Bypass -File scripts\planifier_entrainement.ps1 -Supprimer
-# Équivalent manuel (n'importe quand)
-python -m nightvision.cli.train_all --max-steps 30000 --stop-at 07:00
+```bash
+pip install huggingface_hub gdown
+python scripts/download_data.py            # LOL-v2 Real and ExDark into data/raw/
 ```
 
-Protocole de sauvegarde :
-
-| Événement | Ce qui se passe | Perte maximale |
+| Dataset | Use | Notes |
 |---|---|---|
-| Heure de fin (07:00), Ctrl+C, fermeture de la fenêtre | `last.pt` est écrit, puis arrêt (code 3) | aucune |
-| Mise en veille, extinction, coupure de courant | rien n'est prévenu : on repart du dernier `last.pt` | 10 min (`checkpoint_minutes`) |
-| Plantage (par ex. GPU au réveil) | `train_all` relance depuis `last.pt` (3 tentatives) | 10 min |
+| [LOL-v2 Real](https://huggingface.co/datasets/okhater/lolv2-real) | training, validation, fidelity test | 689 train / 100 test pairs; validation = 70 images taken **by scene** from train |
+| [ExDark](https://github.com/cs-chan/Exclusively-Dark-Image-Dataset) | detection evaluation only | 1,000 images stratified over 12 classes mapped to COCO; academic, non-commercial use |
 
-- `last.pt` est écrit de façon atomique (fichier `.tmp` puis renommage) : une coupure pendant
-  l'écriture ne le corrompt pas. Il contient le modèle, l'EMA, l'optimiseur et l'état de la
-  précision mixte, et les graines sont recalées sur le pas atteint à la reprise.
-- Une variante terminée est sautée. Relancer la même commande suffit toujours.
-- Pendant l'entraînement, Windows ne se met pas en veille **par inactivité**. En revanche, fermer le
-  capot met le PC en veille, sauf si l'on choisit « Ne rien faire » pour la fermeture du capot
-  sur secteur.
-- La tâche réveille le PC s'il est en veille (minuteurs de réveil autorisés dans les options
-  d'alimentation) et ne démarre pas sur batterie. Les journaux sont dans `reports/logs/`.
+LOL-v2 photographs each scene up to 12 times: a random image-level split put 26 near-duplicate scenes
+on both sides. The split is therefore done by scene and checked automatically before every training
+run ([docs/DONNEES.md](docs/DONNEES.md)).
 
-Les rapports JSON sont écrits dans `reports/runs/`, et les figures avant/après avec les détections
-dans `reports/runs/exdark_<méthode>/figures/`.
-
-## Qualité : vérifier les règles à chaque avancée
+## Training and evaluation
 
 ```bash
-python scripts/check_rules.py          # toutes les règles automatiques (ruff, tests, couverture, règles métier)
-python scripts/check_rules.py --fast   # sans pytest
-python scripts/check_rules.py --fix    # applique d'abord les corrections de style
+# Train (LOL train only; leakage is checked first)
+python -m nightvision.cli.train --config configs/model_c_expo.yaml
+
+# Fidelity on LOL test
+python -m nightvision.cli.evaluate --checkpoint models/model_c_expo/last.pt --dataset lol
+python -m nightvision.cli.evaluate --method gamma --dataset lol
+
+# Detection utility on ExDark
+python -m nightvision.cli.evaluate --checkpoint models/model_c_expo/last.pt --dataset exdark
+python -m nightvision.cli.evaluate --method sombre --dataset exdark      # dark-input baseline
+
+# Tables and confidence intervals
+python -m nightvision.cli.report
+python -m nightvision.cli.confidence
 ```
 
-La liste complète des règles est dans [docs/REGLES.md](docs/REGLES.md).
+Training and evaluation resume after interruptions (atomic checkpoints every 10 minutes); see
+[docs/ENTRAINEMENT.md](docs/ENTRAINEMENT.md) for overnight scheduling on Windows.
 
-## Points de vigilance à traiter dans le rapport
+## Repository structure
 
-- **Décalage de domaine** : LOL contient des scènes d'intérieur, ExDark des scènes variées.
-  Une **baisse de mAP** après restauration est possible et doit être analysée.
-- **Grandes images** : ExDark est réduit à `max_side = 768` px avant la diffusion, puis remis à sa taille.
-- **Éclairage coloré** : le max RGB surestime L sous les lampadaires au sodium.
-- **Livrables** : exemples avant/après avec détections, modèles A/B/C, tableaux comparatifs, ablation,
-  contrôle des fuites, analyse des échecs, discussion de l'utilité applicative.
+```
+configs/             experiment configurations (A, B, C and their exposure versions)
+docs/                data sheet, project rules, training guide
+notebooks/           reproducibility notebook
+reports/             result tables, figures, IEEE paper (LaTeX)
+scripts/             data download, rule checker, Windows scheduling
+src/nightvision/
+  data/              LOL pairs and 128 px patches, ExDark (COCO mapping), scene-level split
+  illumination/      learning-free Retinex estimator (smoothed max RGB)
+  models/            conditional U-Net, DDPM / DDIM, conditioning
+  losses/            noise MSE, edge loss, exposure loss
+  enhancers/         common Enhancer interface: dark, gamma, CLAHE, diffusion
+  evaluation/        PSNR, SSIM, LPIPS, NIQE, mAP / recall, bootstrap, timing
+  training/          trainer, EMA, interruption handling
+  cli/               train, evaluate, enhance, report, confidence
+tests/               pytest suite
+```
+
+## Code quality
+
+`python scripts/check_rules.py` runs every automatic check: ruff (PEP 8, complexity ≤ 10,
+docstrings), formatting, tests with coverage ≥ 70 % (currently 96 %), no secrets, no pretrained
+weights, ExDark kept out of training, 128 px patches. The same script runs in CI on every push.
+Code comments and docstrings are written in French.
+
+## Limitations
+
+- **Domain shift**: LOL is indoor, ExDark is mostly outdoor with coloured street lights and screens.
+- **Resolution**: ExDark images are resized to 768 px for diffusion, while gamma and CLAHE keep the
+  native resolution; part of the mAP drop may come from this difference.
+- **Coloured lighting**: max RGB overestimates illumination under sodium lamps.
+- **Compute**: one laptop GPU; larger patches, a supervised U-Net baseline and residual restoration
+  are left for future work.
+
+## Citation
+
+```bibtex
+@misc{nightvisiongen2026,
+  title  = {NightVision Gen: Retinex-Guided Conditional Diffusion for Low-Light Enhancement},
+  author = {Amalik, Mouad and Kabre, Steven Hassane and Saddoun, Soufiane and Atmani, Hamza},
+  year   = {2026},
+  url    = {https://github.com/PALIGWENDE/NightVision-Gen}
+}
+```
+
+See also [CITATION.cff](CITATION.cff).
+
+## Acknowledgements
+
+Course project for *Déploiement des systèmes intelligents* (Pr. Driss ESSABBAR). We thank the authors
+of LOL-v2 and ExDark, and of [denoising-diffusion-pytorch](https://github.com/lucidrains/denoising-diffusion-pytorch)
+and [RetinexNet](https://github.com/weichen582/RetinexNet), which served as references.
+
+## License
+
+Code released under the [MIT License](LICENSE). Datasets keep their own licenses: ExDark is for
+academic, non-commercial use only.

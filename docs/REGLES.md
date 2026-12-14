@@ -2,7 +2,7 @@
 
 Ces règles viennent de trois sources :
 
-- **[F]** la fiche projet ([Context.txt](../Context.txt), Fiche 10) ;
+- **[F]** la fiche projet ([FICHE_PROJET.txt](FICHE_PROJET.txt), Fiche 10) ;
 - **[C1]** le Chapitre 1, *Introduction au déploiement des systèmes intelligents* ;
 - **[C2]** le Chapitre 2, *Qualité et organisation d'un projet IA*.
 
